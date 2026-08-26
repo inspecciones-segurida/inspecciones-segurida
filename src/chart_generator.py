@@ -12,163 +12,156 @@ import config
 
 plt.rcParams.update({
     'font.family': 'DejaVu Sans',
-    'font.size': 9,
+    'font.size': 8,
     'axes.spines.top': False,
     'axes.spines.right': False,
+    'axes.spines.left': False,
     'axes.grid': True,
     'axes.grid.axis': 'x',
-    'grid.color': config.COLOR_GRID,
+    'grid.color': '#E8E8E8',
     'grid.linewidth': 0.5,
     'figure.facecolor': 'white',
     'axes.facecolor': 'white',
 })
 
-BAR_COLORS = config.BAR_COLORS
+# Colores institucionales — azul oscuro principal
+BAR_COLOR_MAIN = config.COLOR_PRIMARY      # #1F4E79
+BAR_COLORS = [
+    "#1F4E79", "#2E86C1", "#5DADE2", "#85C1E9",
+    "#AED6F1", "#154360", "#1A5276", "#21618C",
+]
 
-def _wrap(label, width=30):
+def _wrap(label, width=28):
     return '\n'.join(textwrap.wrap(str(label), width))
 
 def _clean_label(label):
-    """Quita prefijos de opción tipo '1. ', '2. '."""
     import re
     return re.sub(r'^\d+[\.\)]\s*', '', str(label)).strip()
 
 def _chart_path(chart_id):
-    path = os.path.join(config.CHARTS_DIR, f"{chart_id}.png")
-    return path
+    return os.path.join(config.CHARTS_DIR, f"{chart_id}.png")
 
-def bar_horizontal(table, title, chart_id, xlabel="Frecuencia", pct_col='Porcentaje válido'):
-    """Barras horizontales para variables categóricas."""
+# ── GRÁFICO DE BARRAS HORIZONTALES (para la mayoría de variables) ─────────────
+def bar_horizontal(table, title, chart_id, pct_col='Porcentaje válido', small=True):
+    """Barras horizontales — tamaño compacto para layout 2 columnas."""
     df = table[table['Respuesta'] != 'Total'].copy()
-    df = df.sort_values('Frecuencia', ascending=True)
+    df = df.sort_values('Frecuencia', ascending=True).reset_index(drop=True)
     labels = [_clean_label(r) for r in df['Respuesta']]
     values = df['Frecuencia'].tolist()
     pcts   = df[pct_col].tolist() if pct_col in df.columns else [None]*len(values)
 
     n = len(labels)
-    height = max(2.5, n * 0.55)
-    fig, ax = plt.subplots(figsize=(8, height))
+    if small:
+        fig_w = 4.5
+        fig_h = max(1.8, n * 0.45)
+    else:
+        fig_w = 7.0
+        fig_h = max(2.5, n * 0.55)
 
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+
+    # Color principal para todas las barras (estilo del modelo)
+    bar_color = BAR_COLOR_MAIN
     bars = ax.barh(
         range(n), values,
-        color=[BAR_COLORS[i % len(BAR_COLORS)] for i in range(n)],
-        edgecolor='white', linewidth=0.5, height=0.65
+        color=bar_color,
+        edgecolor='white', linewidth=0.3, height=0.6
     )
     ax.set_yticks(range(n))
-    ax.set_yticklabels([_wrap(l, 35) for l in labels], fontsize=8.5)
-    ax.set_xlabel(xlabel, fontsize=9)
+    ax.set_yticklabels([_wrap(l, 28 if small else 38) for l in labels], fontsize=7.5)
+    ax.set_xlabel('Frecuencia', fontsize=7.5)
+    ax.tick_params(axis='x', labelsize=7)
 
-    # Etiquetas de valor
-    for i, (bar, p) in enumerate(zip(bars, pcts)):
-        w = bar.get_width()
-        label = f"{int(w)}" if p is None else f"{int(w)}  ({p}%)"
-        ax.text(w + max(values)*0.01, bar.get_y() + bar.get_height()/2,
-                label, va='center', ha='left', fontsize=8, color=config.COLOR_TEXT)
-
-    ax.set_xlim(0, max(values) * 1.25)
-    ax.set_title(_wrap(title, 70), fontsize=10, color=config.COLOR_PRIMARY,
-                 fontweight='bold', pad=10, loc='left')
-    ax.text(1, -0.05, f"Fuente: {config.INSTITUTION} – {config.PROJECT_NAME}",
-            transform=ax.transAxes, fontsize=7, color='gray', ha='right')
-    plt.tight_layout()
-    path = _chart_path(chart_id)
-    fig.savefig(path, dpi=150, bbox_inches='tight')
-    plt.close(fig)
-    return path
-
-def bar_vertical(table, title, chart_id, ylabel="Frecuencia", pct_col='Porcentaje válido'):
-    """Barras verticales."""
-    df = table[table['Respuesta'] != 'Total'].copy()
-    labels = [_clean_label(r) for r in df['Respuesta']]
-    values = df['Frecuencia'].tolist()
-    pcts   = df[pct_col].tolist() if pct_col in df.columns else [None]*len(values)
-
-    n = len(labels)
-    fig, ax = plt.subplots(figsize=(max(5, n*1.2), 4.5))
-
-    bars = ax.bar(
-        range(n), values,
-        color=[BAR_COLORS[i % len(BAR_COLORS)] for i in range(n)],
-        edgecolor='white', linewidth=0.5, width=0.65
-    )
-    ax.set_xticks(range(n))
-    ax.set_xticklabels([_wrap(l, 18) for l in labels], fontsize=8.5, ha='center')
-    ax.set_ylabel(ylabel, fontsize=9)
-    ax.grid(axis='y', color=config.COLOR_GRID, linewidth=0.5)
-    ax.grid(axis='x', visible=False)
-
+    # Etiquetas
+    max_v = max(values) if values else 1
     for bar, p in zip(bars, pcts):
-        h = bar.get_height()
-        label = f"{int(h)}" if p is None else f"{int(h)}\n({p}%)"
-        ax.text(bar.get_x() + bar.get_width()/2, h + max(values)*0.01,
-                label, va='bottom', ha='center', fontsize=8, color=config.COLOR_TEXT)
+        w = bar.get_width()
+        label_txt = f"{int(w)} ({p:.1f}%)" if p is not None else f"{int(w)}"
+        ax.text(w + max_v * 0.01, bar.get_y() + bar.get_height()/2,
+                label_txt, va='center', ha='left', fontsize=7, color='#333333')
 
-    ax.set_ylim(0, max(values) * 1.20)
-    ax.set_title(_wrap(title, 70), fontsize=10, color=config.COLOR_PRIMARY,
-                 fontweight='bold', pad=10, loc='left')
-    ax.text(1, -0.12, f"Fuente: {config.INSTITUTION} – {config.PROJECT_NAME}",
-            transform=ax.transAxes, fontsize=7, color='gray', ha='right')
-    plt.tight_layout()
+    ax.set_xlim(0, max_v * 1.30)
+    ax.spines['bottom'].set_color('#CCCCCC')
+    ax.tick_params(left=False)
+    plt.tight_layout(pad=0.3)
     path = _chart_path(chart_id)
-    fig.savefig(path, dpi=150, bbox_inches='tight')
+    fig.savefig(path, dpi=160, bbox_inches='tight', facecolor='white')
     plt.close(fig)
     return path
 
-def multi_response_bar(table, title, chart_id, n_total):
-    """Barras horizontales para respuesta múltiple (% sobre total encuestados)."""
+# ── GRÁFICO NUMÉRICO (histograma simple) ─────────────────────────────────────
+def numeric_chart(series_values, title, chart_id):
+    """Mini boxplot/histograma para variables numéricas."""
+    import pandas as pd
+    vals = pd.to_numeric(series_values, errors='coerce').dropna()
+    if len(vals) < 2:
+        return None
+
+    fig, ax = plt.subplots(figsize=(4.0, 1.8))
+    ax.boxplot(vals, vert=False, patch_artist=True,
+               boxprops=dict(facecolor=config.COLOR_ACCENT, color=BAR_COLOR_MAIN),
+               medianprops=dict(color=BAR_COLOR_MAIN, linewidth=2),
+               whiskerprops=dict(color='#888888'),
+               capprops=dict(color='#888888'),
+               flierprops=dict(marker='o', color='#888888', markersize=3))
+    ax.set_yticks([])
+    ax.set_xlabel('Valor', fontsize=7.5)
+    ax.tick_params(axis='x', labelsize=7)
+    ax.spines['left'].set_visible(False)
+    ax.spines['top'].set_visible(False)
+    ax.spines['right'].set_visible(False)
+    plt.tight_layout(pad=0.3)
+    path = _chart_path(chart_id)
+    fig.savefig(path, dpi=160, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    return path
+
+# ── GRÁFICO RESPUESTA MÚLTIPLE ───────────────────────────────────────────────
+def multi_response_bar(table, title, chart_id, n_total, small=False):
     df = table.sort_values('Frecuencia', ascending=True).copy()
     labels = [_clean_label(c) for c in df['Categoría']]
     values = df['Frecuencia'].tolist()
     pcts   = df['% del total'].tolist()
 
     n = len(labels)
-    height = max(2.5, n * 0.55)
-    fig, ax = plt.subplots(figsize=(8, height))
+    fig_w = 5.5 if not small else 4.5
+    fig_h = max(2.0, n * 0.5)
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
 
     bars = ax.barh(
         range(n), pcts,
-        color=[BAR_COLORS[i % len(BAR_COLORS)] for i in range(n)],
-        edgecolor='white', linewidth=0.5, height=0.65
+        color=BAR_COLOR_MAIN,
+        edgecolor='white', linewidth=0.3, height=0.6
     )
     ax.set_yticks(range(n))
-    ax.set_yticklabels([_wrap(l, 35) for l in labels], fontsize=8.5)
-    ax.set_xlabel("% del total de encuestados", fontsize=9)
+    ax.set_yticklabels([_wrap(l, 30) for l in labels], fontsize=7.5)
+    ax.set_xlabel('% del total de encuestados', fontsize=7.5)
 
-    for i, (bar, v) in enumerate(zip(bars, values)):
+    for bar, v in zip(bars, values):
         w = bar.get_width()
-        ax.text(w + 0.5, bar.get_y() + bar.get_height()/2,
-                f"{v}  ({w}%)", va='center', ha='left', fontsize=8, color=config.COLOR_TEXT)
+        ax.text(w + 0.3, bar.get_y() + bar.get_height()/2,
+                f"{v} ({w:.1f}%)", va='center', ha='left', fontsize=7, color='#333333')
 
-    ax.set_xlim(0, max(pcts) * 1.30)
-    note = f"Nota: Respuesta múltiple – los % no suman 100%. N total = {n_total}"
-    ax.set_title(_wrap(title, 70), fontsize=10, color=config.COLOR_PRIMARY,
-                 fontweight='bold', pad=10, loc='left')
-    ax.text(0, -0.08, note, transform=ax.transAxes, fontsize=7, color='gray')
-    ax.text(1, -0.08, f"Fuente: {config.INSTITUTION} – {config.PROJECT_NAME}",
-            transform=ax.transAxes, fontsize=7, color='gray', ha='right')
-    plt.tight_layout()
+    ax.set_xlim(0, max(pcts) * 1.35 if pcts else 10)
+    ax.spines['bottom'].set_color('#CCCCCC')
+    ax.tick_params(left=False)
+    plt.tight_layout(pad=0.3)
     path = _chart_path(chart_id)
-    fig.savefig(path, dpi=150, bbox_inches='tight')
+    fig.savefig(path, dpi=160, bbox_inches='tight', facecolor='white')
     plt.close(fig)
     return path
 
-def choose_and_draw(analysis, chart_id):
-    """Selecciona tipo de gráfico y lo genera."""
+# ── SELECTOR PRINCIPAL ────────────────────────────────────────────────────────
+def choose_and_draw(analysis, chart_id, small=True):
     t = analysis['type']
     question = analysis['question']
 
     if t == 'multiple_response':
-        return multi_response_bar(analysis['table'], question, chart_id, analysis['n_total'])
-
+        return multi_response_bar(analysis['table'], question, chart_id,
+                                   analysis['n_total'], small=small)
     if t == 'numeric':
-        return None  # Sin gráfico para numéricas (solo estadísticos)
-
+        return None
     if t == 'categorical':
-        tbl = analysis['table']
-        n_cats = len(tbl) - 1  # excluir fila Total
-        if n_cats <= 6:
-            return bar_horizontal(tbl, question, chart_id)
-        else:
-            return bar_horizontal(tbl, question, chart_id)
-
+        n_cats = len(analysis['table']) - 1
+        return bar_horizontal(analysis['table'], question, chart_id, small=small)
     return None
