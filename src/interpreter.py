@@ -106,6 +106,58 @@ def interpret_multiple(analysis):
     return text
 
 
+def interpret_gastos(analysis):
+    tbl = analysis['table']
+    if tbl.empty:
+        return "No se registraron datos de gastos para esta variable."
+    top = tbl.iloc[0]
+    n_total = analysis['n_total']
+    text = (
+        f"Respecto a los {len(tbl)} rubros de gasto mensual consultados, "
+        f"el promedio más alto corresponde a '{top['Rubro']}' con RD$ {top['Promedio (RD$)']:,.1f} "
+        f"({top['% del total']:.0f}% de la muestra)."
+    )
+    if len(tbl) >= 2:
+        r2 = tbl.iloc[1]
+        text += (f" Le siguió '{r2['Rubro']}' con un promedio de RD$ {r2['Promedio (RD$)']:,.1f} "
+                 f"({r2['% del total']:.0f}% de la muestra).")
+    # Mencionar electricidad si está en la tabla
+    elec_row = tbl[tbl['Rubro'].str.contains('lectricidad', case=False, na=False)]
+    if not elec_row.empty:
+        e = elec_row.iloc[0]
+        text += (f" El rubro de Electricidad registró un promedio mensual de "
+                 f"RD$ {e['Promedio (RD$)']:,.1f} ({e['% del total']:.0f}% de la muestra).")
+    return text
+
+
+def interpret_multiselect_expanded(analysis):
+    tbl = analysis['table']
+    q = analysis['question'].split('.')[-1].strip().rstrip('?').strip()
+    n_valid = analysis['n_valid']
+    n_combo = analysis.get('n_combo', 0)
+    if tbl.empty:
+        return "No se registraron respuestas válidas para esta variable."
+    r1 = tbl.iloc[0]
+    cat1 = str(r1['Respuesta'])
+    pct1 = r1['Porcentaje válido']
+    frq1 = int(r1['Frecuencia'])
+    text = (
+        f"Respecto a la variable {q}, se trata de una pregunta de respuesta múltiple, "
+        f"por lo que los porcentajes se calculan sobre {n_valid} respondentes y no suman 100%. "
+        f"La opción más seleccionada fue '{cat1}', presente en {frq1} casos "
+        f"({_fmt_pct(pct1)} de los respondentes)."
+    )
+    if len(tbl) >= 2:
+        r2 = tbl.iloc[1]
+        cat2 = str(r2['Respuesta'])
+        pct2 = r2['Porcentaje válido']
+        text += f" En segundo lugar se ubicó '{cat2}' con el {_fmt_pct(pct2)}."
+    if n_combo > 0:
+        text += (f" Se registraron {n_combo} caso(s) en que el encuestado seleccionó "
+                 f"varias opciones simultáneamente.")
+    return text
+
+
 def auto_interpret(analysis):
     t = analysis['type']
     if t == 'categorical':
@@ -114,4 +166,8 @@ def auto_interpret(analysis):
         return interpret_numeric(analysis)
     if t == 'multiple_response':
         return interpret_multiple(analysis)
+    if t == 'gastos_group':
+        return interpret_gastos(analysis)
+    if t == 'multiselect_expanded':
+        return interpret_multiselect_expanded(analysis)
     return ""

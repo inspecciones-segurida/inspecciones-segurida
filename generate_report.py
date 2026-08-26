@@ -32,10 +32,13 @@ def main():
     print("\n[2/7] Analizando variables...")
     from src.analyzer import (
         analyze_dataframe, CONDITIONAL_HOG, CONDITIONAL_COM,
-        MULTI_PREFIXES_HOG, MULTI_PREFIXES_COM
+        MULTI_PREFIXES_HOG, MULTI_PREFIXES_COM,
+        MULTISELECT_ENCODED_HOG, MULTISELECT_ENCODED_COM,
     )
-    hog_analyses = analyze_dataframe(hog_df, 'hogares', CONDITIONAL_HOG, MULTI_PREFIXES_HOG)
-    com_analyses = analyze_dataframe(com_df, 'comercios', CONDITIONAL_COM, MULTI_PREFIXES_COM)
+    hog_analyses = analyze_dataframe(hog_df, 'hogares', CONDITIONAL_HOG, MULTI_PREFIXES_HOG,
+                                     multiselect_encoded_cols=MULTISELECT_ENCODED_HOG)
+    com_analyses = analyze_dataframe(com_df, 'comercios', CONDITIONAL_COM, MULTI_PREFIXES_COM,
+                                     multiselect_encoded_cols=MULTISELECT_ENCODED_COM)
     print(f"  Hogares : {len(hog_analyses)} variables analizadas")
     print(f"  Comercios: {len(com_analyses)} variables analizadas")
 

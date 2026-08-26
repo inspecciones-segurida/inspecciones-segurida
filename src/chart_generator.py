@@ -151,6 +151,46 @@ def multi_response_bar(table, title, chart_id, n_total, small=False):
     plt.close(fig)
     return path
 
+# ── GRÁFICO DE GASTOS (barras horizontales de promedios) ─────────────────────
+def gastos_chart(table, title, chart_id):
+    """Barras horizontales de promedio de gasto por rubro."""
+    df = table.copy()
+    df = df.sort_values('Promedio (RD$)', ascending=True).reset_index(drop=True)
+    labels = df['Rubro'].tolist()
+    values = df['Promedio (RD$)'].tolist()
+    pcts   = df['% del total'].tolist()
+
+    n = len(labels)
+    fig_w = 6.0
+    fig_h = max(2.5, n * 0.40)
+
+    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+    bars = ax.barh(
+        range(n), values,
+        color=BAR_COLOR_MAIN,
+        edgecolor='white', linewidth=0.3, height=0.6
+    )
+    ax.set_yticks(range(n))
+    ax.set_yticklabels([_wrap(l, 30) for l in labels], fontsize=7)
+    ax.set_xlabel('Promedio mensual (RD$)', fontsize=7.5)
+
+    max_v = max(values) if values else 1
+    for bar, p, pct in zip(bars, values, pcts):
+        w = bar.get_width()
+        label_txt = f"RD${int(w):,} ({pct:.0f}%)"
+        ax.text(w + max_v * 0.01, bar.get_y() + bar.get_height()/2,
+                label_txt, va='center', ha='left', fontsize=6.5, color='#333333')
+
+    ax.set_xlim(0, max_v * 1.45)
+    ax.spines['bottom'].set_color('#CCCCCC')
+    ax.tick_params(left=False)
+    plt.tight_layout(pad=0.3)
+    path = _chart_path(chart_id)
+    fig.savefig(path, dpi=160, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+    return path
+
+
 # ── SELECTOR PRINCIPAL ────────────────────────────────────────────────────────
 def choose_and_draw(analysis, chart_id, small=True):
     t = analysis['type']
@@ -159,9 +199,13 @@ def choose_and_draw(analysis, chart_id, small=True):
     if t == 'multiple_response':
         return multi_response_bar(analysis['table'], question, chart_id,
                                    analysis['n_total'], small=small)
+    if t == 'multiselect_expanded':
+        return bar_horizontal(analysis['table'], question, chart_id,
+                              pct_col='Porcentaje válido', small=small)
+    if t == 'gastos_group':
+        return gastos_chart(analysis['table'], question, chart_id)
     if t == 'numeric':
         return None
     if t == 'categorical':
-        n_cats = len(analysis['table']) - 1
         return bar_horizontal(analysis['table'], question, chart_id, small=small)
     return None

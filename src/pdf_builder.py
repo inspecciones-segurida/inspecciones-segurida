@@ -184,6 +184,56 @@ def _freq_table(analysis, full_width=False):
         tbl = Table(data, colWidths=col_w2, repeatRows=1)
         tbl.setStyle(_tbl_style_simple(len(data)))
         return [tbl]
+
+    elif t == 'multiselect_expanded':
+        rows_df = analysis['table']
+        n_resp = analysis['n_valid']
+        if full_width:
+            col_w = [TW * 0.60, TW * 0.18, TW * 0.22]
+        else:
+            col_w = [TW * 0.50, TW * 0.14, TW * 0.16]
+        data = [
+            [Paragraph('Respuesta', S['tbl_hdr']),
+             Paragraph('Frecuencia', S['tbl_hdr']),
+             Paragraph('% respondentes', S['tbl_hdr'])],
+        ]
+        for _, row in rows_df.iterrows():
+            data.append([
+                Paragraph(str(row['Respuesta']), S['tbl_cell']),
+                Paragraph(str(int(row['Frecuencia'])), S['tbl_cell_c']),
+                Paragraph(f"{row['Porcentaje válido']:.1f}%", S['tbl_cell_c']),
+            ])
+        tbl = Table(data, colWidths=col_w, repeatRows=1)
+        tbl.setStyle(_tbl_style_simple(len(data)))
+        flowables = [tbl]
+        flowables.append(Paragraph(
+            f"* Respuesta múltiple. % calculados sobre {n_resp} respondentes. No suman 100%.",
+            S['note']))
+        return flowables
+
+    elif t == 'gastos_group':
+        tbl_df = analysis['table']
+        if full_width:
+            col_w = [TW * 0.46, TW * 0.18, TW * 0.18, TW * 0.18]
+        else:
+            col_w = [TW * 0.40, TW * 0.15, TW * 0.15, TW * 0.10]
+        data = [
+            [Paragraph('Rubro', S['tbl_hdr']),
+             Paragraph('N respondentes', S['tbl_hdr']),
+             Paragraph('% del total', S['tbl_hdr']),
+             Paragraph('Promedio (RD$)', S['tbl_hdr'])],
+        ]
+        for _, row in tbl_df.iterrows():
+            data.append([
+                Paragraph(str(row['Rubro']), S['tbl_cell']),
+                Paragraph(str(int(row['N respondentes'])), S['tbl_cell_c']),
+                Paragraph(f"{row['% del total']:.1f}%", S['tbl_cell_c']),
+                Paragraph(f"RD${row['Promedio (RD$)']:,.1f}", S['tbl_cell_c']),
+            ])
+        tbl = Table(data, colWidths=col_w, repeatRows=1)
+        tbl.setStyle(_tbl_style_simple(len(data)))
+        return [tbl]
+
     else:
         return []
 
@@ -227,8 +277,8 @@ def _question_block(analysis, chart_path, chart_id_label, interpretation):
     """
     S = STYLES
     question = analysis['question']
-    nv  = analysis['n_valid']
-    nm  = analysis['n_missing']
+    nv  = analysis.get('n_valid', analysis.get('n_total', 0))
+    nm  = analysis.get('n_missing', 0)
     nt  = nv + nm
     elements = []
 

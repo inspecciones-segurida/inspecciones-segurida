@@ -288,6 +288,74 @@ def _add_freq_table(doc, analysis, chart_id_label):
         rn.font.name = config.FONT_NAME
         rn.font.color.rgb = _rgb('#555555')
 
+    elif t in ('multiselect_expanded',):
+        tbl_data = analysis['table'].sort_values('Frecuencia', ascending=False)
+        headers = ['Respuesta', 'Frecuencia', 'Porcentaje válido']
+        table = doc.add_table(rows=1, cols=3)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        table.style = 'Table Grid'
+        hdr_cells = table.rows[0].cells
+        for i, h in enumerate(headers):
+            hdr_cells[i].text = h
+            hdr_cells[i].paragraphs[0].runs[0].font.bold = True
+            hdr_cells[i].paragraphs[0].runs[0].font.name = config.FONT_NAME
+            hdr_cells[i].paragraphs[0].runs[0].font.size = Pt(9)
+            hdr_cells[i].paragraphs[0].runs[0].font.color.rgb = _rgb('#FFFFFF')
+            _set_cell_bg(hdr_cells[i], config.COLOR_TABLE_HDR)
+            hdr_cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        for idx, row in tbl_data.iterrows():
+            rc = table.add_row().cells
+            rc[0].text = str(row['Respuesta'])
+            rc[1].text = str(int(row['Frecuencia']))
+            rc[2].text = f"{row['Porcentaje válido']:.1f}%"
+            for c in rc:
+                c.paragraphs[0].runs[0].font.name = config.FONT_NAME
+                c.paragraphs[0].runs[0].font.size = Pt(9)
+            rc[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            rc[2].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if idx % 2 == 0:
+                for c in rc: _set_cell_bg(c, config.COLOR_TABLE_ALT)
+        note_p = doc.add_paragraph()
+        rn = note_p.add_run(
+            f"Nota: Pregunta de respuesta múltiple. % calculados sobre {analysis['n_valid']} respondentes. "
+            f"Los porcentajes no suman 100%.")
+        rn.font.italic = True; rn.font.size = Pt(8)
+        rn.font.name = config.FONT_NAME; rn.font.color.rgb = _rgb('#555555')
+        _set_cell_borders(table)
+        doc.add_paragraph()
+        return
+
+    elif t == 'gastos_group':
+        tbl_data = analysis['table']
+        headers = ['Rubro', 'N respondentes', '% del total', 'Promedio (RD$)']
+        table = doc.add_table(rows=1, cols=4)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        table.style = 'Table Grid'
+        hdr_cells = table.rows[0].cells
+        for i, h in enumerate(headers):
+            hdr_cells[i].text = h
+            hdr_cells[i].paragraphs[0].runs[0].font.bold = True
+            hdr_cells[i].paragraphs[0].runs[0].font.name = config.FONT_NAME
+            hdr_cells[i].paragraphs[0].runs[0].font.size = Pt(9)
+            hdr_cells[i].paragraphs[0].runs[0].font.color.rgb = _rgb('#FFFFFF')
+            _set_cell_bg(hdr_cells[i], config.COLOR_TABLE_HDR)
+            hdr_cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        for idx, row in tbl_data.iterrows():
+            rc = table.add_row().cells
+            rc[0].text = str(row['Rubro'])
+            rc[1].text = str(int(row['N respondentes']))
+            rc[2].text = f"{row['% del total']:.1f}%"
+            rc[3].text = f"RD${row['Promedio (RD$)']:,.1f}"
+            for c in rc:
+                c.paragraphs[0].runs[0].font.name = config.FONT_NAME
+                c.paragraphs[0].runs[0].font.size = Pt(9)
+            for c in rc[1:]: c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if idx % 2 == 0:
+                for c in rc: _set_cell_bg(c, config.COLOR_TABLE_ALT)
+        _set_cell_borders(table)
+        doc.add_paragraph()
+        return
+
     elif t == 'numeric':
         summ = analysis.get('summary')
         if not summ:
