@@ -3,10 +3,10 @@ import os
 # ── Datos institucionales ──────────────────────────────────────────────────
 INSTITUTION       = "EDENORTE"
 PROJECT_NAME      = "Diagnóstico Social y Comercial"
-SUBPROJECT        = "COTU 104"
-LOT               = "Lote 4"
-REPORT_DATE       = "Agosto 2026"
-CITY              = "La Vega"
+SUBPROJECT        = "COTU-103"
+LOT               = "Lote 5"
+REPORT_DATE       = "Septiembre 2026"
+CITY              = "Villa La Mata"
 COUNTRY           = "República Dominicana"
 HEADER_TITLE      = "EDENORTE – Diagnóstico Social y Comercial"
 
@@ -19,7 +19,7 @@ WORD_DIR    = os.path.join(OUTPUT_DIR, "word")
 PDF_DIR     = os.path.join(OUTPUT_DIR, "pdf")
 VAL_DIR     = os.path.join(BASE_DIR, "validation")
 
-EXCEL_FILE  = os.path.join(DATA_DIR, "361766d0-encuestas_hogares_lote4.xlsx")
+EXCEL_FILE  = os.path.join(DATA_DIR, "encuestas_hogares_lote5.xlsx")
 
 OUTPUT_DOCX = os.path.join(WORD_DIR, "informe_diagnostico_social_comercial.docx")
 OUTPUT_PDF  = os.path.join(PDF_DIR,  "informe_diagnostico_social_comercial.pdf")

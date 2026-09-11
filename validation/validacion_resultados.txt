@@ -3,10 +3,10 @@ INFORME DE VALIDACIÓN
 ============================================================
 
 ── TRANSFORMACIONES APLICADAS ──
-  [LOAD] Hoja 'Encuesta de Hogares': 349 filas, 78 columnas.
-  [WARN] 'Encuesta de Hogares': Números de encuesta duplicados: [375, 13]
-  [LOAD] Hoja 'Encuesta de Comercios': 73 filas, 51 columnas.
-  [WARN] 'Encuesta de Comercios': Números de encuesta duplicados: [197, 192, 67, 75]
+  [LOAD] Hoja 'Encuesta de Hogares': 364 filas, 78 columnas.
+  [WARN] 'Encuesta de Hogares': Números de encuesta duplicados: [201, 89, 2]
+  [LOAD] Hoja 'Encuesta de Comercios': 46 filas, 51 columnas.
+  [WARN] 'Encuesta de Comercios': Números de encuesta duplicados: [395]
 
 ── INCONSISTENCIAS DETECTADAS ──
   Ninguna inconsistencia detectada.
