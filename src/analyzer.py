@@ -1,225 +1,347 @@
-"""Calcula estadísticas para cada variable."""
-import numpy as np
-import pandas as pd
+"""Clasificación de variables y cálculo de estadísticas.
+
+Cada pregunta del Excel se convierte en un diccionario "variable" con:
+  population, key, cols, letters, number, title, kind, universe_n, n_answered,
+  n_missing, n_out_filter, filter_desc, table (DataFrame), summary (dict), notes.
+
+kind ∈ {categorical, multiple, numeric, numeric_group, count_group, empty}
+"""
 import re
 
-# Columnas que son metadatos (no preguntas)
-META_COLS = {
-    'No.', 'Fecha', 'Lote', 'Entrevistador', 'Supervisor',
-    'Distrito municipal', 'Municipio', 'Provincia', 'Región',
-    'Sector', 'Subsector', 'Subproyecto', 'Zona',
-    'Archivo de origen', 'Registrado el'
-}
+import numpy as np
+import pandas as pd
 
-# Preguntas que son sub-columnas de respuesta múltiple (prefijo compartido)
-MULTI_PREFIXES_HOG = [
-    '5. Cantidad de personas por discapacidad',
-    '7. Gastos aproximados por rubro (RD$)',
-]
-MULTI_PREFIXES_COM = []
-
-# Preguntas condicionadas hogares: {col → condición (col_padre, valor_padre)}
-CONDITIONAL_HOG = {
-    '33. ¿Cuántas baterías tiene su inversor?': ('32. ¿Tiene usted inversor?', '1. Sí'),
-    '35. ¿De cuántos kilos es su planta?':     ('34. ¿Tiene planta eléctrica?', '1. Sí'),
-    '11. Razones que le han impedido contratarse': ('10. Condición del servicio eléctrico', None),  # Sólo sin contrato
-    '12a. Consumo mensual (KWH)':               ('10. Condición del servicio eléctrico', '2. Contrato con medidor'),
-    '12b. ¿Qué tiempo tiene con el medidor?':  ('10. Condición del servicio eléctrico', '2. Contrato con medidor'),
-    '40. Modalidad de los estudios':            ('39. ¿Personas del hogar realizando estudios?', '1. Sí'),
-    '41. ¿Las horas de servicio permiten hacer tareas?': ('39. ¿Personas del hogar realizando estudios?', '1. Sí'),
-    '42. En clases virtuales, lo más frecuente es': ('40. Modalidad de los estudios', '2. Virtual'),
-}
-CONDITIONAL_COM = {
-    '11. Razones por las que no tiene contrato': ('10. Condición del servicio eléctrico', None),
-    '12. ¿Qué tiempo tiene con el medidor?':    ('10. Condición del servicio eléctrico', '1. Contrato con medidor'),
-    '13. ¿Sabe leer el medidor?':               ('10. Condición del servicio eléctrico', '1. Contrato con medidor'),
-    '14. ¿Conforme con la medición de su consumo?': ('10. Condición del servicio eléctrico', '1. Contrato con medidor'),
-    '15. ¿Por qué no está satisfecho con la medición?': ('14. ¿Conforme con la medición de su consumo?', '2. No'),
-    '32. Aparatos de control de voltaje que dispone': ('31. ¿Debe usar reductores o elevadores de voltaje?', '1. Sí'),
-}
-
-# Variables numéricas (se muestran estadísticas descriptivas)
-NUMERIC_COLS = {
-    '3. ¿Cuántas personas viven en el hogar?',
-    '29. Horas de recreación diarias por la energía recibida',
-    '38. Costo promedio mensual de esa fuente (RD$)',
-    '35. Costo promedio mensual de esa fuente (RD$)',   # comercios
-    '29. Horas de energía eléctrica que recibe diariamente',  # comercios (object→numeric)
-}
-
-# Cols de gastos (todas numéricas)
-GASTO_PATTERN = re.compile(r'7\. Gastos aproximados por rubro')
+import config
+from src.utils import Log, parse_code, question_number, strip_number, is_nsnr, is_na, col_letter
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Helpers
+# ─────────────────────────────────────────────────────────────────────────────
 def _is_meta(col):
-    return col in META_COLS
+    return col in config.META_COLUMNS or question_number(str(col)) is None
 
-def _is_gastos(col):
-    return bool(GASTO_PATTERN.match(col))
 
-def _get_valid_series(df, col, condition=None):
-    """Retorna la serie filtrada por condición si aplica."""
-    s = df[col]
-    if condition:
-        parent_col, parent_val = condition
-        if parent_val is not None:
-            mask = df[parent_col] == parent_val
-        else:
-            # Condición genérica: no tiene contrato
-            mask = ~df[parent_col].isin(['2. Contrato con medidor', '1. Contrato con medidor'])
-        s = s[mask]
-    return s
+def _to_number(x):
+    if isinstance(x, (int, float, np.integer, np.floating)) and not (isinstance(x, float) and np.isnan(x)):
+        return float(x)
+    if isinstance(x, str):
+        s = x.strip().replace("RD$", "").replace(" ", "")
+        if re.fullmatch(r"-?\d+([.,]\d+)?", s):
+            return float(s.replace(",", "."))
+    return None
 
-def freq_table(series):
-    """Tabla de frecuencias para variables categóricas."""
-    valid = series.dropna()
-    total_valid = len(valid)
-    counts = valid.value_counts(dropna=True).reset_index()
-    counts.columns = ['Respuesta', 'Frecuencia']
-    counts = counts.sort_values('Frecuencia', ascending=False).reset_index(drop=True)
-    counts['Porcentaje válido'] = (counts['Frecuencia'] / total_valid * 100).round(1)
-    total_row = pd.DataFrame({
-        'Respuesta': ['Total'],
-        'Frecuencia': [total_valid],
-        'Porcentaje válido': [100.0]
-    })
-    counts = pd.concat([counts, total_row], ignore_index=True)
-    return counts, total_valid, len(series) - total_valid
 
-def numeric_summary(series):
-    """Resumen estadístico para variables numéricas."""
-    s = pd.to_numeric(series, errors='coerce').dropna()
-    if len(s) == 0:
+def _numeric_share(series):
+    s = series.dropna()
+    if s.empty:
+        return 0.0
+    return s.map(lambda x: _to_number(x) is not None).mean()
+
+
+def _is_coded(series):
+    s = series.dropna()
+    s = s[s.map(lambda v: isinstance(v, str))]
+    if s.empty:
+        return False
+    return s.map(lambda v: parse_code(v)[0] is not None).mean() >= 0.8
+
+
+def _valid_range(col):
+    for pat, rng in config.VALID_RANGES.items():
+        if re.search(pat, col):
+            return rng
+    return None
+
+
+def _ordinal(labels, col):
+    txt = " ".join(labels)
+    return any(re.search(p, txt, flags=re.I) for p in config.ORDINAL_HINTS)
+
+
+def _filter_mask(df, pop, key):
+    cond = config.CONDITIONAL_QUESTIONS.get(pop, {}).get(key)
+    if not cond:
+        return pd.Series(True, index=df.index), None
+    parent, codes, desc = cond
+    if parent not in df.columns:
+        Log.issue(pop, key, "Filtro no aplicable", f"La columna filtro '{parent}' no existe; "
+                  "se analiza sin filtro", None, "Alta")
+        return pd.Series(True, index=df.index), None
+    if codes is None:
+        mask = df[parent].notna()
+    else:
+        mask = df[parent].map(lambda v: bool(set(parse_code(v)[0] or []) & set(codes)))
+    return mask, dict(parent=parent, codes=codes, desc=desc)
+
+
+def summarize_numeric(values):
+    s = pd.Series(values, dtype=float).dropna()
+    if s.empty:
         return None
     return {
-        'Válidos': len(s),
-        'Promedio': round(s.mean(), 2),
-        'Mediana': round(s.median(), 2),
-        'Mínimo': round(s.min(), 2),
-        'Máximo': round(s.max(), 2),
-        'Desv. estándar': round(s.std(), 2),
+        "Válidos": int(len(s)), "Promedio": float(s.mean()), "Mediana": float(s.median()),
+        "Mínimo": float(s.min()), "Máximo": float(s.max()),
+        "Desv. estándar": float(s.std(ddof=1)) if len(s) > 1 else 0.0,
+        "P25": float(s.quantile(.25)), "P75": float(s.quantile(.75)), "Suma": float(s.sum()),
     }
 
-def analyze_multi_group(df, prefix):
-    """Analiza columnas de respuesta múltiple con mismo prefijo."""
-    cols = [c for c in df.columns if c.startswith(prefix)]
-    result = []
-    n_total = len(df)
-    for col in cols:
-        label = col.replace(prefix + ' · ', '').strip()
-        valid = df[col].dropna()
-        freq = len(valid)
-        pct = round(freq / n_total * 100, 1)
-        result.append({'Categoría': label, 'Frecuencia': freq, '% del total': pct})
-    return pd.DataFrame(result), n_total
 
-def _extract_question_number(col):
-    m = re.match(r'^(\d+[a-z]?)[\.\s]', col)
-    if m:
+# ─────────────────────────────────────────────────────────────────────────────
+# Constructores por tipo
+# ─────────────────────────────────────────────────────────────────────────────
+def _base(pop, key, cols, df, info, mask, cond):
+    letters = [col_letter(list(info["columns"]).index(c)) for c in cols]
+    num = question_number(key)
+    answered_any = df[cols].notna().any(axis=1)
+    v = dict(population=pop, key=key, cols=cols, letters=letters, number=num,
+             title=strip_number(key), sheet=info["sheet"], file=info["file"],
+             n_records=len(df), universe_n=int(mask.sum()),
+             n_answered=int((answered_any & mask).sum()),
+             n_out_filter=int((answered_any & ~mask).sum()),
+             filter=cond, notes=[], nsnr_n=0)
+    v["n_missing"] = v["universe_n"] - v["n_answered"]
+    if cond and v["n_out_filter"]:
+        Log.issue(pop, key, "Respuesta fuera del salto (filtro)",
+                  f"{v['n_out_filter']} registro(s) respondieron sin cumplir la condición "
+                  f"'{cond['parent']}' ∈ {cond['codes'] or 'cualquier respuesta'}. Se excluyen del "
+                  f"universo de esta pregunta (no se borran del Excel).", v["n_out_filter"], "Media")
+    return v
+
+
+def analyze_categorical(df, pop, col, info, mask, cond):
+    v = _base(pop, col, [col], df, info, mask, cond)
+    s = df.loc[mask, col].dropna()
+    parsed = s.map(parse_code)
+    # mapa código → etiqueta a partir de respuestas simples
+    code_label = {}
+    for codes, label in parsed:
+        if codes and len(codes) == 1 and label:
+            code_label.setdefault(codes[0], label)
+    is_combo = parsed.map(lambda t: bool(t[0]) and len(t[0]) > 1)
+    n_combo = int(is_combo.sum())
+    multi = col in config.MULTI_RESPONSE_FORCE or (
+        len(s) and n_combo / len(s) >= config.MULTI_RESPONSE_THRESHOLD)
+
+    def lab(code):
+        if code not in code_label:
+            Log.issue(pop, col, "Código sin etiqueta", f"El código '{code}' aparece solo dentro de "
+                      "respuestas combinadas y no tiene etiqueta en la columna", None, "Baja")
+            code_label[code] = f"Código {code}"
+        return code_label[code]
+
+    rows = []
+    if multi:
+        v["kind"] = "multiple"
+        counts = {}
+        for codes, label in parsed:
+            for c in (codes or [label]):
+                counts[c] = counts.get(c, 0) + 1
+        for c, n in counts.items():
+            label = lab(c) if re.fullmatch(r"\d+", str(c)) else c
+            rows.append(dict(Respuesta=label, Código=c, Frecuencia=n, Original=f"{c}. {label}",
+                             NSNR=is_nsnr(c, label)))
+        Log.transform(pop, col, "Respuesta múltiple",
+                      f"{n_combo} de {len(s)} respuestas ({n_combo/len(s):.1%}) combinan varias opciones "
+                      f"(formato 'a,b. a,b'); la pregunta se analiza como de respuesta múltiple: "
+                      f"cada opción se cuenta por separado y el % se calcula sobre {len(s)} "
+                      f"respondientes (no suma 100%).", n_combo)
+        v["n_mentions"] = int(sum(counts.values()))
+    else:
+        v["kind"] = "categorical"
+        for value, n in s.value_counts().items():
+            codes, label = parse_code(value)
+            if codes and len(codes) > 1:
+                label = "Combinación: " + " + ".join(lab(c) for c in codes)
+                Log.issue(pop, col, "Respuesta combinada en pregunta de opción única",
+                          f"'{value}' ({n} caso/s) marca varias opciones. Se conserva como categoría "
+                          f"propia '{label}' (umbral de respuesta múltiple no alcanzado).", int(n))
+            code = codes[0] if codes and len(codes) == 1 else (",".join(codes) if codes else None)
+            rows.append(dict(Respuesta=label, Código=code, Frecuencia=int(n), Original=value,
+                             NSNR=is_nsnr(code, label) or is_na(label)))
+    tbl = pd.DataFrame(rows)
+    n_valid = len(s)
+    if tbl.empty:
+        v["kind"] = "empty"
+        return v
+    tbl["Porcentaje válido"] = tbl["Frecuencia"] / n_valid * 100
+    # Orden: ordinal → por código; nominal → frecuencia descendente; NS/NR al final
+    labels = tbl["Respuesta"].astype(str).tolist()
+    ordinal = _ordinal(labels, col) and tbl["Código"].notna().all()
+    v["ordinal"] = bool(ordinal)
+
+    def code_key(c):
         try:
-            return float(m.group(1).replace('a', '.1').replace('b', '.2'))
-        except:
-            return 0
-    return 999
+            return float(str(c).split(",")[0]) + (0.5 if "," in str(c) else 0)
+        except ValueError:
+            return 1e9
+    if ordinal:
+        tbl["_o"] = tbl["Código"].map(code_key)
+        tbl = tbl.sort_values(["NSNR", "_o"]).drop(columns="_o")
+    else:
+        tbl = tbl.sort_values(["NSNR", "Frecuencia"], ascending=[True, False], kind="stable")
+    v["table"] = tbl.reset_index(drop=True)
+    v["n_valid"] = n_valid
+    v["nsnr_n"] = int(tbl.loc[tbl["NSNR"], "Frecuencia"].sum()) if not multi else \
+        int(s.map(lambda x: is_nsnr((parse_code(x)[0] or [None])[0], parse_code(x)[1])).sum())
+    v["n_categories"] = len(tbl)
+    v["code_label"] = code_label
+    return v
 
-def analyze_dataframe(df, population, conditional_map, multi_prefixes):
-    """Produce lista de análisis para cada variable."""
-    results = []
-    processed_prefixes = set()
 
+def analyze_numeric(df, pop, col, info, mask, cond):
+    v = _base(pop, col, [col], df, info, mask, cond)
+    v["kind"] = "numeric"
+    s = df.loc[mask, col].dropna()
+    nums, nsnr, invalid = [], 0, []
+    for x in s:
+        n = _to_number(x)
+        if n is None:
+            if isinstance(x, str) and (is_nsnr(None, x) or is_nsnr(parse_code(x)[0] and parse_code(x)[0][0], x)):
+                nsnr += 1
+            else:
+                invalid.append(x)
+        else:
+            nums.append(n)
+    if nsnr:
+        Log.transform(pop, col, "No sabe / No responde en variable numérica",
+                      f"{nsnr} respuesta(s) 'No sabe' se contabilizan aparte y no entran en el cálculo", nsnr)
+    if invalid:
+        Log.issue(pop, col, "Valor no numérico", f"Valores de texto en variable numérica, excluidos del "
+                  f"cálculo: {invalid}", len(invalid))
+    rng = _valid_range(col)
+    out = []
+    if rng:
+        out = [n for n in nums if n < rng[0] or n > rng[1]]
+        if out:
+            Log.issue(pop, col, "Valor fuera de rango lógico",
+                      f"Valores {sorted(out)} fuera del rango válido {rng[0]}–{rng[1]}; se excluyen del "
+                      f"cálculo estadístico (se conservan en el Excel).", len(out), "Alta")
+        nums = [n for n in nums if rng[0] <= n <= rng[1]]
+    summ = summarize_numeric(nums)
+    if summ and len(nums) >= 8 and not rng:
+        q1, q3 = np.percentile(nums, [25, 75])
+        iqr = q3 - q1
+        hi = q3 + 3 * iqr
+        outl = sorted(n for n in nums if n > hi and iqr > 0)
+        if outl:
+            Log.issue(pop, col, "Valor atípico extremo (se conserva)",
+                      f"Valores superiores a Q3+3·RIC ({hi:,.0f}): {outl}. Se incluyen en el cálculo; "
+                      f"la mediana es más representativa que el promedio.", len(outl), "Media")
+            v["outliers"] = outl
+    v.update(summary=summ, values=nums, nsnr_n=nsnr, n_invalid=len(invalid), n_out_range=len(out),
+             excluded_out_range=sorted(out), excluded_invalid=invalid,
+             n_valid=len(nums), integer=all(float(n).is_integer() for n in nums))
+    if not summ:
+        v["kind"] = "empty"
+    return v
+
+
+def analyze_group(df, pop, prefix, cols, info, mask, cond):
+    v = _base(pop, prefix, cols, df, info, mask, cond)
+    count_group = prefix in config.COUNT_GROUPS
+    v["kind"] = "count_group" if count_group else "numeric_group"
+    rows, all_vals = [], {}
+    base_n = v["n_answered"]
+    for c in cols:
+        item = c.split(config.GROUP_SEPARATOR, 1)[1].strip()
+        s = df.loc[mask, c].dropna()
+        nums, invalid = [], []
+        for x in s:
+            n = _to_number(x)
+            (nums if n is not None else invalid).append(n if n is not None else x)
+        if invalid:
+            Log.issue(pop, c, "Valor no numérico", f"Texto en subcolumna numérica: {invalid}; "
+                      "no entra en el cálculo", len(invalid), "Baja")
+        summ = summarize_numeric(nums) or {}
+        if count_group:
+            pos = [n for n in nums if n > 0]
+            rows.append({"Respuesta": item, "Frecuencia": len(pos),
+                         "Porcentaje válido": (len(pos) / base_n * 100) if base_n else 0,
+                         "Total personas": int(sum(pos)), "Registros con valor": len(nums),
+                         "Columna": c})
+        else:
+            rows.append({"Respuesta": item, "Registros": len(nums),
+                         "Porcentaje": (len(nums) / base_n * 100) if base_n else 0,
+                         **{k: summ.get(k) for k in ["Promedio", "Mediana", "Mínimo", "Máximo",
+                                                      "Desv. estándar", "P25", "P75"]},
+                         "Ceros": sum(1 for n in nums if n == 0), "Columna": c})
+            if nums and len(nums) >= 8:
+                q1, q3 = np.percentile(nums, [25, 75])
+                hi = q3 + 3 * (q3 - q1)
+                outl = sorted(n for n in nums if n > hi and q3 > q1)
+                if outl:
+                    Log.issue(pop, c, "Valor atípico extremo (se conserva)",
+                              f"Montos superiores a Q3+3·RIC ({hi:,.0f}): {[int(o) for o in outl]}", len(outl))
+        all_vals[item] = nums
+    tbl = pd.DataFrame(rows)
+    sort_col = "Frecuencia" if count_group else "Registros"
+    v["table"] = tbl.sort_values(sort_col, ascending=False, kind="stable").reset_index(drop=True)
+    v["n_valid"] = base_n
+    v["values"] = all_vals
+    if not count_group:
+        zeros = int(tbl["Ceros"].sum())
+        if zeros:
+            Log.transform(pop, prefix, "Montos iguales a cero",
+                          f"{zeros} montos registrados como 0 se consideran respuesta válida (gasto nulo "
+                          "declarado); las celdas vacías se interpretan como rubro no reportado.", zeros)
+    return v
+
+
+def analyze_empty(df, pop, col, info, mask, cond):
+    v = _base(pop, col, [col], df, info, mask, cond)
+    v.update(kind="empty", n_valid=0)
+    Log.issue(pop, col, "Pregunta sin respuestas", "La columna no contiene ninguna respuesta", 0, "Baja")
+    return v
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+def analyze_population(df, info):
+    pop = info["population"]
+    variables, seen_groups = [], set()
     for col in df.columns:
         if _is_meta(col):
             continue
-
-        # Agrupar respuesta múltiple por prefijo
-        matched_prefix = None
-        for pfx in multi_prefixes:
-            if col.startswith(pfx):
-                matched_prefix = pfx
-                break
-
-        if matched_prefix:
-            if matched_prefix in processed_prefixes:
+        if config.GROUP_SEPARATOR in col:
+            prefix = col.split(config.GROUP_SEPARATOR, 1)[0].strip()
+            if prefix in seen_groups:
                 continue
-            processed_prefixes.add(matched_prefix)
-            tbl, n_total = analyze_multi_group(df, matched_prefix)
-            results.append({
-                'population': population,
-                'col': matched_prefix,
-                'question': matched_prefix,
-                'type': 'multiple_response',
-                'table': tbl,
-                'n_total': n_total,
-                'n_valid': n_total,
-                'n_missing': 0,
-                'condition': None,
-                'condition_note': None,
-            })
+            seen_groups.add(prefix)
+            cols = [c for c in df.columns if c.startswith(prefix + config.GROUP_SEPARATOR)]
+            mask, cond = _filter_mask(df, pop, prefix)
+            variables.append(analyze_group(df, pop, prefix, cols, info, mask, cond))
             continue
+        mask, cond = _filter_mask(df, pop, col)
+        s = df[col].dropna()
+        if s.empty:
+            variables.append(analyze_empty(df, pop, col, info, mask, cond))
+        elif _numeric_share(s) >= 0.85 and not _is_coded(s):
+            variables.append(analyze_numeric(df, pop, col, info, mask, cond))
+        else:
+            variables.append(analyze_categorical(df, pop, col, info, mask, cond))
+    for i, v in enumerate(variables):
+        v["order"] = i + 1
+    return variables
 
-        # Condición / filtro
-        cond_raw = conditional_map.get(col)
-        cond_note = None
-        if cond_raw:
-            parent_col, parent_val = cond_raw
-            if parent_val:
-                cond_note = f"Variable aplicada exclusivamente a quienes respondieron '{parent_val}' en '{parent_col}'."
-            else:
-                cond_note = f"Variable aplicada a quienes NO tienen contrato en '{parent_col}'."
 
-        series = _get_valid_series(df, col, cond_raw)
-        n_total = len(series)
-        n_missing = series.isna().sum()
-        n_valid = n_total - n_missing
-
-        # Gastos → numérica
-        if _is_gastos(col) or col in NUMERIC_COLS:
-            summ = numeric_summary(series)
-            results.append({
-                'population': population,
-                'col': col,
-                'question': col,
-                'type': 'numeric',
-                'summary': summ,
-                'n_total': n_total,
-                'n_valid': n_valid,
-                'n_missing': n_missing,
-                'condition': cond_raw,
-                'condition_note': cond_note,
-            })
-            continue
-
-        # Intentar numérico
-        num_s = pd.to_numeric(series, errors='coerce')
-        if num_s.notna().sum() > n_valid * 0.8 and col in NUMERIC_COLS:
-            summ = numeric_summary(num_s)
-            results.append({
-                'population': population,
-                'col': col,
-                'question': col,
-                'type': 'numeric',
-                'summary': summ,
-                'n_total': n_total,
-                'n_valid': n_valid,
-                'n_missing': n_missing,
-                'condition': cond_raw,
-                'condition_note': cond_note,
-            })
-            continue
-
-        # Categórica
-        tbl, tv, tm = freq_table(series)
-        results.append({
-            'population': population,
-            'col': col,
-            'question': col,
-            'type': 'categorical',
-            'table': tbl,
-            'n_total': n_total,
-            'n_valid': tv,
-            'n_missing': tm + n_missing,
-            'condition': cond_raw,
-            'condition_note': cond_note,
-        })
-
-    return results
+def cross_checks(df, pop):
+    """Controles de coherencia entre preguntas relacionadas (solo se reportan)."""
+    if pop == "hogares":
+        a, b = "1. ¿Quién es el jefe del hogar?", "2. Género del jefe de hogar"
+        if a in df.columns and b in df.columns:
+            j = df[a].map(lambda x: (parse_code(x)[0] or [None])[0])
+            g = df[b].map(lambda x: (parse_code(x)[0] or [None])[0])
+            n1 = int(((j == "1") & (g == "2")).sum())
+            n2 = int(((j == "2") & (g == "1")).sum())
+            if n1 or n2:
+                Log.issue(pop, f"{a} / {b}", "Incoherencia entre preguntas",
+                          f"{n1} registro(s) con jefe 'Padre' y género 'Femenino'; {n2} con jefe 'Madre' "
+                          "y género 'Masculino'. Se conservan tal como fueron registrados.", n1 + n2)
+        a = "4. ¿Residen personas con discapacidad?"
+        cols = [c for c in df.columns if c.startswith("5. ")]
+        if a in df.columns and cols:
+            yes = df[a].map(lambda x: (parse_code(x)[0] or [None])[0] == "1")
+            nodet = int((yes & df[cols].isna().all(axis=1)).sum())
+            if nodet:
+                Log.issue(pop, "5. Cantidad de personas por discapacidad", "Detalle faltante",
+                          f"{nodet} hogar(es) declararon personas con discapacidad sin detallar el tipo", nodet, "Baja")

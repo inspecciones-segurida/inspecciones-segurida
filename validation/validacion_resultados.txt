@@ -1,12 +1,654 @@
-============================================================
-INFORME DE VALIDACIÓN
-============================================================
+==============================================================================
+INFORME DE VALIDACIÓN DE RESULTADOS
+==============================================================================
+Generado: 2026-11-11 13:43
 
-── TRANSFORMACIONES APLICADAS ──
-  [LOAD] Hoja 'Encuesta de Hogares': 349 filas, 78 columnas.
-  [WARN] 'Encuesta de Hogares': Números de encuesta duplicados: [375, 13]
-  [LOAD] Hoja 'Encuesta de Comercios': 73 filas, 51 columnas.
-  [WARN] 'Encuesta de Comercios': Números de encuesta duplicados: [197, 192, 67, 75]
+1. FUENTES
+  - Hogares: archivo 'encuestas_hogares_lote6.xlsx', hoja 'Encuesta de Hogares', 360 registros, 78 columnas, 45 variables analizadas.
+  - Comercios: archivo 'encuestas_comercios_lote6.xlsx', hoja 'Encuesta de Comercios', 57 registros, 51 columnas, 36 variables analizadas.
 
-── INCONSISTENCIAS DETECTADAS ──
-  Ninguna inconsistencia detectada.
+2. CONTROL MATEMÁTICO
+  Controles ejecutados: 535  ·  Correctos: 535  ·  Errores: 0
+  ✓ Todas las frecuencias, porcentajes, totales y denominadores son consistentes.
+
+3. INCONSISTENCIAS DETECTADAS EN LOS DATOS (no corregidas; documentadas)
+  Severidad Alta (2):
+   • [hogares] Archivo de origen — Archivo de origen repetido: Mismo formulario digitalizado en más de un registro: ['20260922113534759_0004.pdf'] (posible registro duplicado; se conservan ambos)
+   • [hogares] 29. Horas de recreación diarias por la energía recibida — Valor fuera de rango lógico: Valores [26.0, 5000.0] fuera del rango válido 0–24; se excluyen del cálculo estadístico (se conservan en el Excel).
+  Severidad Media (52):
+   • [hogares] No. — Número de encuesta duplicado: Números repetidos: ['50', '54', '65', '88', '161', '382', '403']
+   • [hogares] 1. ¿Quién es el jefe del hogar? / 2. Género del jefe de hogar — Incoherencia entre preguntas: 3 registro(s) con jefe 'Padre' y género 'Femenino'; 4 con jefe 'Madre' y género 'Masculino'. Se conservan tal como fueron registrados.
+   • [comercios] No. — Número de encuesta duplicado: Números repetidos: ['45']
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Alimentación y limpieza — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (50,000): [70000, 70000, 70000, 72000, 85000, 85000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Salud y medicamentos — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (26,000): [30000, 30000, 30000, 30000, 35000, 40000, 40000, 40000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Educación — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (11,500): [15000, 20000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Electricidad — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (4,850): [4900, 5000, 5000, 5000, 5000, 5500, 6000, 6000, 6200, 7000, 7500, 8000, 8000, 11300, 85000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Teléfono residencial — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (2,800): [24000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Cable — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (4,000): [4100]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Celular — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (2,500): [3000, 3000, 3000, 3000, 3400, 3500, 7000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Internet fijo — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (1,800): [1900, 1900, 2000, 2000, 2380, 2700, 2800, 3000, 4000, 4000, 6000, 7000, 7000, 7000, 7200, 41000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Transporte — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (12,500): [13000, 15000, 20000, 24000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Diversión y ocio — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (7,500): [10000, 10000, 15000, 15000, 15000, 15000, 20000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Mantenimiento de vehículo — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (6,500): [7000, 7000, 7000, 7600, 10000, 10000, 15000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Servicio de agua — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (900): [1000, 2900, 3000]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) · Recogida de basura — Valor atípico extremo (se conserva): Montos superiores a Q3+3·RIC (430): [450, 500, 1000]
+   • [hogares] 10. Condición del servicio eléctrico — Respuesta combinada en pregunta de opción única: '2,3. 2,3' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Contrato con medidor + Contrato con consumo estimado' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 11. Razones que le han impedido contratarse — Respuesta fuera del salto (filtro): 20 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['1', '4']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 11. Razones que le han impedido contratarse — Respuesta combinada en pregunta de opción única: '8,99. 8,99' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Un vecino o familiar le suministra + No responde' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 11. Razones que le han impedido contratarse — Respuesta combinada en pregunta de opción única: '3,6. 3,6' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Mal servicio de la distribuidora + Solicitó y no se completó el proceso' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 12a. Consumo mensual (KWH) — Respuesta fuera del salto (filtro): 48 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 12b. ¿Qué tiempo tiene con el medidor? — Respuesta fuera del salto (filtro): 33 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 13. ¿Qué tiempo tiene contratado? — Respuesta fuera del salto (filtro): 12 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 15. ¿Cuánto paga al mes por electricidad? — Respuesta fuera del salto (filtro): 2 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 16. ¿Sabe leer el medidor correctamente? — Respuesta fuera del salto (filtro): 63 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 17. Satisfacción con la medición del consumo — Respuesta fuera del salto (filtro): 5 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 19. ¿Recibe la factura todos los meses a tiempo? — Respuesta fuera del salto (filtro): 14 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 20. ¿La factura es fácil de comprender? — Respuesta fuera del salto (filtro): 10 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 22. ¿Paga sin retraso la factura? — Respuesta fuera del salto (filtro): 7 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 22. ¿Paga sin retraso la factura? — Respuesta combinada en pregunta de opción única: '3,5. 3,5' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: No estoy seguro/a + Siempre' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 33. ¿Cuántas baterías tiene su inversor? — Respuesta fuera del salto (filtro): 1 registro(s) respondieron sin cumplir la condición '32. ¿Tiene usted inversor?' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 35. ¿De cuántos kilos es su planta? — Respuesta fuera del salto (filtro): 2 registro(s) respondieron sin cumplir la condición '34. ¿Tiene planta eléctrica?' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 37. Fuente principal cuando no hay suministro — Respuesta combinada en pregunta de opción única: '3,7. 3,7' (4 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Velas/velones + Lámparas o focos recargables' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 37. Fuente principal cuando no hay suministro — Respuesta combinada en pregunta de opción única: '2,3,7. 2,3,7' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Planta + Velas/velones + Lámparas o focos recargables' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 37. Fuente principal cuando no hay suministro — Respuesta combinada en pregunta de opción única: '1,3. 1,3' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Inversor + Velas/velones' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 38. Costo promedio mensual de esa fuente (RD$) — Valor atípico extremo (se conserva): Valores superiores a Q3+3·RIC (1,100): [1500.0, 1500.0, 1700.0, 3000.0, 4000.0, 5000.0, 5000.0, 5000.0, 5000.0, 5000.0, 5000.0, 5100.0, 6000.0, 15000.0, 50000.0, 50000.0, 50000.0, 60000.0, 60000.0, 70000.0, 70000.0, 100000.0, 300000.0, 300000.0, 350950.0, 1000950.0]. Se incluyen en el cálculo; la mediana es más representativa que el promedio.
+   • [hogares] 40. Modalidad de los estudios — Respuesta fuera del salto (filtro): 1 registro(s) respondieron sin cumplir la condición '39. ¿Personas del hogar realizando estudios?' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 40. Modalidad de los estudios — Respuesta combinada en pregunta de opción única: '1,3. 1,3' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Presencial + Ambas' (umbral de respuesta múltiple no alcanzado).
+   • [hogares] 41. ¿Las horas de servicio permiten hacer tareas? — Respuesta fuera del salto (filtro): 1 registro(s) respondieron sin cumplir la condición '39. ¿Personas del hogar realizando estudios?' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 42. En clases virtuales, lo más frecuente es — Respuesta fuera del salto (filtro): 57 registro(s) respondieron sin cumplir la condición '40. Modalidad de los estudios' ∈ ['2', '3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [hogares] 44. Condiciones del alumbrado público — Respuesta combinada en pregunta de opción única: '2,3. 2,3' (2 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Regular + Malo' (umbral de respuesta múltiple no alcanzado).
+   • [comercios] 5. Cantidad de empleados — Valor atípico extremo (se conserva): Valores superiores a Q3+3·RIC (5): [6.0, 7.0, 12.0, 20.0]. Se incluyen en el cálculo; la mediana es más representativa que el promedio.
+   • [comercios] 11. Razones por las que no tiene contrato — Respuesta fuera del salto (filtro): 10 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['3']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 12. ¿Qué tiempo tiene con el medidor? — Respuesta fuera del salto (filtro): 3 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 13. ¿Sabe leer el medidor? — Respuesta fuera del salto (filtro): 3 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 15. ¿Por qué no está satisfecho con la medición? — Respuesta fuera del salto (filtro): 3 registro(s) respondieron sin cumplir la condición '14. ¿Conforme con la medición de su consumo?' ∈ ['2']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 16. Consumo mensual (KWH) — Respuesta fuera del salto (filtro): 1 registro(s) respondieron sin cumplir la condición '10. Condición del servicio eléctrico' ∈ ['1', '2']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 23. ¿Dónde paga frecuentemente su factura? — Respuesta combinada en pregunta de opción única: '1,2. 1,2' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Oficina comercial + Estafeta de pago' (umbral de respuesta múltiple no alcanzado).
+   • [comercios] 23. ¿Dónde paga frecuentemente su factura? — Respuesta combinada en pregunta de opción única: '1,2,3. 1,2,3' (1 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Oficina comercial + Estafeta de pago + Unidad móvil' (umbral de respuesta múltiple no alcanzado).
+   • [comercios] 32. Aparatos de control de voltaje que dispone — Respuesta fuera del salto (filtro): 1 registro(s) respondieron sin cumplir la condición '31. ¿Debe usar reductores o elevadores de voltaje?' ∈ ['1']. Se excluyen del universo de esta pregunta (no se borran del Excel).
+   • [comercios] 34. Fuente principal cuando no hay suministro — Respuesta combinada en pregunta de opción única: '1,2. 1,2' (2 caso/s) marca varias opciones. Se conserva como categoría propia 'Combinación: Inversor + Planta' (umbral de respuesta múltiple no alcanzado).
+   • [comercios] 35. Costo promedio mensual de esa fuente (RD$) — Valor atípico extremo (se conserva): Valores superiores a Q3+3·RIC (2,250): [4000.0, 4500.0, 4500.0]. Se incluyen en el cálculo; la mediana es más representativa que el promedio.
+  Severidad Baja (22):
+   • [hogares] No. — Número de encuesta vacío: 64 registro(s) sin número de encuesta
+   • [hogares] Fecha — Fecha atípica: Fechas alejadas del periodo de levantamiento: 05/11/2026, 14/04/2026, 14/09/2016, 15-09-76, 15-9-2020, 16-09-86, 16-9-2006, 16/09/2006, 16/09/2016, 16/9/76, 18/9/16, 18/9/76, 19/9/76, 21-02-2026, 21-9-2021, 21/09/06
+   • [hogares] Fecha — Fecha inválida: Valores no interpretables como fecha: 14-00-26, 18-00-26, 18-00-76, 21-00-26, 31/09/2020, 31/09/2026
+   • [hogares] Fecha — Formatos de fecha heterogéneos: 8 formatos de escritura distintos (dd-mm-aaaa, dd/mm/aa, ...)
+   • [hogares] Municipio — Variantes de escritura en metadatos: 44 valores distintos con variantes ortográficas/transcripción (p. ej. 'Villa Tapia', 'San Francisco', 'San Francisco de Macoris', 'San Francisco de Macorís'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] Distrito municipal — Variantes de escritura en metadatos: 79 valores distintos con variantes ortográficas/transcripción (p. ej. 'Villa Tapia', 'Cenovi', 'Cenoví', 'Cerovi'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] Provincia — Variantes de escritura en metadatos: 29 valores distintos con variantes ortográficas/transcripción (p. ej. 'Duarte', 'Hermanas Mirabal', 'Hermana Mirabal', 'Hermanas M.'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] Sector — Variantes de escritura en metadatos: 147 valores distintos con variantes ortográficas/transcripción (p. ej. 'Los Limones', 'La Gina', 'El Manantial', 'El Coco Central'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] Subproyecto — Variantes de escritura en metadatos: 146 valores distintos con variantes ortográficas/transcripción (p. ej. 'Ceno-101', 'SALC-101', 'Salc-101', 'SAIC-101'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] Entrevistador — Variantes de escritura en metadatos: 140 valores distintos con variantes ortográficas/transcripción (p. ej. 'Denny Quezada', 'Rosanna Hidalgo', 'Jeffrey Tejada', 'Celina Felipe'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] 5. Cantidad de personas por discapacidad — Detalle faltante: 3 hogar(es) declararon personas con discapacidad sin detallar el tipo
+   • [comercios] No. — Número de encuesta vacío: 11 registro(s) sin número de encuesta
+   • [comercios] Fecha — Fecha atípica: Fechas alejadas del periodo de levantamiento: 15-9-2021, 15/01/2026, 15/01/26, 15/6/26
+   • [comercios] Fecha — Formatos de fecha heterogéneos: 7 formatos de escritura distintos (dd-mm-aaaa, dd/mm/aa, ...)
+   • [comercios] Municipio — Variantes de escritura en metadatos: 7 valores distintos con variantes ortográficas/transcripción (p. ej. 'Villa Tapia', 'Cenovi', 'Villa Tapa', 'San Francisco de M.'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [comercios] Distrito municipal — Variantes de escritura en metadatos: 6 valores distintos con variantes ortográficas/transcripción (p. ej. 'Villa Tapia', 'Cenovi', 'Villa Tapa', 'Villo Tapia'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [comercios] Provincia — Variantes de escritura en metadatos: 10 valores distintos con variantes ortográficas/transcripción (p. ej. 'Hermanas Mirabal', 'Hermanas M.', 'Hermanos Mirabal', 'San Francisco'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [comercios] Sector — Variantes de escritura en metadatos: 20 valores distintos con variantes ortográficas/transcripción (p. ej. 'La Gina', 'Las Guazumas', 'Los Limones', 'Cenovi'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [comercios] Subproyecto — Variantes de escritura en metadatos: 36 valores distintos con variantes ortográficas/transcripción (p. ej. 'SALC-107-LNE', 'SALC-101-LNE', 'CENO-101', 'Ceno-101'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [comercios] Entrevistador — Variantes de escritura en metadatos: 29 valores distintos con variantes ortográficas/transcripción (p. ej. 'Felipe Santana', 'Alexandra Cornielle', 'Gillian Mena', 'Gillian Nena'). No se normalizan automáticamente; no afectan a las preguntas.
+   • [hogares] 5. Cantidad de personas por discapacidad · Otro — Valor no numérico: Texto en subcolumna numérica: ['Problema del corazón']; no entra en el cálculo
+   • [comercios] 20b. Otra vía (especifique) — Pregunta sin respuestas: La columna no contiene ninguna respuesta
+
+4. TRANSFORMACIONES APLICADAS (sobre copia en memoria; los Excel originales no se modifican)
+   • [hogares] (hoja) — Lectura: Archivo 'encuestas_hogares_lote6.xlsx', hoja 'Encuesta de Hogares': 360 registros, 78 columnas [360 casos]
+   • [comercios] (hoja) — Lectura: Archivo 'encuestas_comercios_lote6.xlsx', hoja 'Encuesta de Comercios': 57 registros, 51 columnas [57 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colm. Mi Esperanza' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colm. Tejada' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colm. San Rafael' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colm. Pocho' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colmado GYH' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Colm. Villar' → 'Colmado' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Salon' → 'Salón' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Salón Nany' → 'Salón' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Taller de Mec.' → 'Taller' [1 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Peluqueria' → 'Peluquería' [2 casos]
+   • [comercios] 4. Tipo de establecimiento — Recodificación (config.RECODES): 'Ferreteria' → 'Ferretería' [2 casos]
+   • [hogares] 7. Gastos aproximados por rubro (RD$) — Montos iguales a cero: 76 montos registrados como 0 se consideran respuesta válida (gasto nulo declarado); las celdas vacías se interpretan como rubro no reportado. [76 casos]
+   • [hogares] 8. Principal fuente de ingreso — Respuesta múltiple: 32 de 356 respuestas (9.0%) combinan varias opciones (formato 'a,b. a,b'); la pregunta se analiza como de respuesta múltiple: cada opción se cuenta por separado y el % se calcula sobre 356 respondientes (no suma 100%). [32 casos]
+   • [hogares] 26. Servicio más prioritario para pagar — Respuesta múltiple: 49 de 346 respuestas (14.2%) combinan varias opciones (formato 'a,b. a,b'); la pregunta se analiza como de respuesta múltiple: cada opción se cuenta por separado y el % se calcula sobre 346 respondientes (no suma 100%). [49 casos]
+   • [comercios] 25. Servicio más prioritario para pagar — Respuesta múltiple: 8 de 54 respuestas (14.8%) combinan varias opciones (formato 'a,b. a,b'); la pregunta se analiza como de respuesta múltiple: cada opción se cuenta por separado y el % se calcula sobre 54 respondientes (no suma 100%). [8 casos]
+   • [comercios] 29. Horas de energía eléctrica que recibe diariamente — No sabe / No responde en variable numérica: 1 respuesta(s) 'No sabe' se contabilizan aparte y no entran en el cálculo [1 casos]
+
+5. DETALLE DE CONTROLES POR VARIABLE
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Universo = respondidos + sin respuesta (360 = 360 + 0)
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Σ frecuencias = respuestas válidas (360 vs 360)
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Σ porcentajes ≈ 100% (100.1%)
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Recuento independiente desde el Excel original
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Respuestas válidas = no vacías dentro del universo (360 vs 360)
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Sin categorías duplicadas
+   [OK] hogares · 1. ¿Quién es el jefe del hogar? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 2. Género del jefe de hogar · Universo = respondidos + sin respuesta (360 = 358 + 2)
+   [OK] hogares · 2. Género del jefe de hogar · Σ frecuencias = respuestas válidas (358 vs 358)
+   [OK] hogares · 2. Género del jefe de hogar · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 2. Género del jefe de hogar · Recuento independiente desde el Excel original
+   [OK] hogares · 2. Género del jefe de hogar · Respuestas válidas = no vacías dentro del universo (358 vs 358)
+   [OK] hogares · 2. Género del jefe de hogar · Sin categorías duplicadas
+   [OK] hogares · 2. Género del jefe de hogar · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 3. ¿Cuántas personas viven en el hogar? · Universo = respondidos + sin respuesta (360 = 360 + 0)
+   [OK] hogares · 3. ¿Cuántas personas viven en el hogar? · Mínimo ≤ mediana, promedio ≤ máximo (min 1.0, med 3.0, prom 3.41, max 29.0)
+   [OK] hogares · 3. ¿Cuántas personas viven en el hogar? · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (360 vs 360)
+   [OK] hogares · 3. ¿Cuántas personas viven en el hogar? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Universo = respondidos + sin respuesta (360 = 354 + 6)
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Σ frecuencias = respuestas válidas (354 vs 354)
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Recuento independiente desde el Excel original
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Respuestas válidas = no vacías dentro del universo (354 vs 354)
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Sin categorías duplicadas
+   [OK] hogares · 4. ¿Residen personas con discapacidad? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 5. Cantidad de personas por discapacidad · Universo = respondidos + sin respuesta (47 = 44 + 3)
+   [OK] hogares · 5. Cantidad de personas por discapacidad · Hogares por tipo ≤ hogares que detallaron
+   [OK] hogares · 5. Cantidad de personas por discapacidad · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 6. Tipo de vivienda · Universo = respondidos + sin respuesta (360 = 355 + 5)
+   [OK] hogares · 6. Tipo de vivienda · Σ frecuencias = respuestas válidas (355 vs 355)
+   [OK] hogares · 6. Tipo de vivienda · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 6. Tipo de vivienda · Recuento independiente desde el Excel original
+   [OK] hogares · 6. Tipo de vivienda · Respuestas válidas = no vacías dentro del universo (355 vs 355)
+   [OK] hogares · 6. Tipo de vivienda · Sin categorías duplicadas
+   [OK] hogares · 6. Tipo de vivienda · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 7. Gastos aproximados por rubro (RD$) · Universo = respondidos + sin respuesta (360 = 358 + 2)
+   [OK] hogares · 7. Gastos aproximados por rubro (RD$) · Por rubro: mínimo ≤ mediana ≤ máximo
+   [OK] hogares · 7. Gastos aproximados por rubro (RD$) · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 8. Principal fuente de ingreso · Universo = respondidos + sin respuesta (360 = 356 + 4)
+   [OK] hogares · 8. Principal fuente de ingreso · Respuesta múltiple: Σ frecuencias ≥ respondientes (414 ≥ 356)
+   [OK] hogares · 8. Principal fuente de ingreso · Respuesta múltiple: cada % ≤ 100%
+   [OK] hogares · 8. Principal fuente de ingreso · Recuento independiente desde el Excel original
+   [OK] hogares · 8. Principal fuente de ingreso · Respuestas válidas = no vacías dentro del universo (356 vs 356)
+   [OK] hogares · 8. Principal fuente de ingreso · Sin categorías duplicadas
+   [OK] hogares · 8. Principal fuente de ingreso · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Universo = respondidos + sin respuesta (360 = 353 + 7)
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Σ frecuencias = respuestas válidas (353 vs 353)
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Recuento independiente desde el Excel original
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Respuestas válidas = no vacías dentro del universo (353 vs 353)
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Sin categorías duplicadas
+   [OK] hogares · 9. ¿Dispone de algún subsidio del Estado? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 10. Condición del servicio eléctrico · Universo = respondidos + sin respuesta (360 = 360 + 0)
+   [OK] hogares · 10. Condición del servicio eléctrico · Σ frecuencias = respuestas válidas (360 vs 360)
+   [OK] hogares · 10. Condición del servicio eléctrico · Σ porcentajes ≈ 100% (99.9%)
+   [OK] hogares · 10. Condición del servicio eléctrico · Recuento independiente desde el Excel original
+   [OK] hogares · 10. Condición del servicio eléctrico · Respuestas válidas = no vacías dentro del universo (360 vs 360)
+   [OK] hogares · 10. Condición del servicio eléctrico · Sin categorías duplicadas
+   [OK] hogares · 10. Condición del servicio eléctrico · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 11. Razones que le han impedido contratarse · Universo = respondidos + sin respuesta (83 = 73 + 10)
+   [OK] hogares · 11. Razones que le han impedido contratarse · Σ frecuencias = respuestas válidas (73 vs 73)
+   [OK] hogares · 11. Razones que le han impedido contratarse · Σ porcentajes ≈ 100% (99.9%)
+   [OK] hogares · 11. Razones que le han impedido contratarse · Recuento independiente desde el Excel original
+   [OK] hogares · 11. Razones que le han impedido contratarse · Respuestas válidas = no vacías dentro del universo (73 vs 73)
+   [OK] hogares · 11. Razones que le han impedido contratarse · Sin categorías duplicadas
+   [OK] hogares · 11. Razones que le han impedido contratarse · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 12a. Consumo mensual (KWH) · Universo = respondidos + sin respuesta (193 = 189 + 4)
+   [OK] hogares · 12a. Consumo mensual (KWH) · Σ frecuencias = respuestas válidas (189 vs 189)
+   [OK] hogares · 12a. Consumo mensual (KWH) · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 12a. Consumo mensual (KWH) · Recuento independiente desde el Excel original
+   [OK] hogares · 12a. Consumo mensual (KWH) · Respuestas válidas = no vacías dentro del universo (189 vs 189)
+   [OK] hogares · 12a. Consumo mensual (KWH) · Sin categorías duplicadas
+   [OK] hogares · 12a. Consumo mensual (KWH) · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Universo = respondidos + sin respuesta (193 = 191 + 2)
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Σ frecuencias = respuestas válidas (191 vs 191)
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Recuento independiente desde el Excel original
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Respuestas válidas = no vacías dentro del universo (191 vs 191)
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Sin categorías duplicadas
+   [OK] hogares · 12b. ¿Qué tiempo tiene con el medidor? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Universo = respondidos + sin respuesta (277 = 231 + 46)
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Σ frecuencias = respuestas válidas (231 vs 231)
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Recuento independiente desde el Excel original
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Respuestas válidas = no vacías dentro del universo (231 vs 231)
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Sin categorías duplicadas
+   [OK] hogares · 13. ¿Qué tiempo tiene contratado? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Universo = respondidos + sin respuesta (360 = 287 + 73)
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Σ frecuencias = respuestas válidas (287 vs 287)
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Recuento independiente desde el Excel original
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Respuestas válidas = no vacías dentro del universo (287 vs 287)
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Sin categorías duplicadas
+   [OK] hogares · 14. ¿Consumo subsidiado por Bono Luz? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Universo = respondidos + sin respuesta (277 = 273 + 4)
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Σ frecuencias = respuestas válidas (273 vs 273)
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Recuento independiente desde el Excel original
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Respuestas válidas = no vacías dentro del universo (273 vs 273)
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Sin categorías duplicadas
+   [OK] hogares · 15. ¿Cuánto paga al mes por electricidad? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Universo = respondidos + sin respuesta (193 = 190 + 3)
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Σ frecuencias = respuestas válidas (190 vs 190)
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Recuento independiente desde el Excel original
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Respuestas válidas = no vacías dentro del universo (190 vs 190)
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Sin categorías duplicadas
+   [OK] hogares · 16. ¿Sabe leer el medidor correctamente? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Universo = respondidos + sin respuesta (277 = 251 + 26)
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Σ frecuencias = respuestas válidas (251 vs 251)
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Recuento independiente desde el Excel original
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Respuestas válidas = no vacías dentro del universo (251 vs 251)
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Sin categorías duplicadas
+   [OK] hogares · 17. Satisfacción con la medición del consumo · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 18. Calidad del servicio eléctrico · Universo = respondidos + sin respuesta (360 = 346 + 14)
+   [OK] hogares · 18. Calidad del servicio eléctrico · Σ frecuencias = respuestas válidas (346 vs 346)
+   [OK] hogares · 18. Calidad del servicio eléctrico · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 18. Calidad del servicio eléctrico · Recuento independiente desde el Excel original
+   [OK] hogares · 18. Calidad del servicio eléctrico · Respuestas válidas = no vacías dentro del universo (346 vs 346)
+   [OK] hogares · 18. Calidad del servicio eléctrico · Sin categorías duplicadas
+   [OK] hogares · 18. Calidad del servicio eléctrico · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Universo = respondidos + sin respuesta (277 = 274 + 3)
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Σ frecuencias = respuestas válidas (274 vs 274)
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Recuento independiente desde el Excel original
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Respuestas válidas = no vacías dentro del universo (274 vs 274)
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Sin categorías duplicadas
+   [OK] hogares · 19. ¿Recibe la factura todos los meses a tiempo? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Universo = respondidos + sin respuesta (277 = 265 + 12)
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Σ frecuencias = respuestas válidas (265 vs 265)
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Recuento independiente desde el Excel original
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Respuestas válidas = no vacías dentro del universo (265 vs 265)
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Sin categorías duplicadas
+   [OK] hogares · 20. ¿La factura es fácil de comprender? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Universo = respondidos + sin respuesta (360 = 300 + 60)
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Σ frecuencias = respuestas válidas (300 vs 300)
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Recuento independiente desde el Excel original
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Respuestas válidas = no vacías dentro del universo (300 vs 300)
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Sin categorías duplicadas
+   [OK] hogares · 21. ¿Cómo prefiere recibir su factura? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Universo = respondidos + sin respuesta (277 = 274 + 3)
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Σ frecuencias = respuestas válidas (274 vs 274)
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Recuento independiente desde el Excel original
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Respuestas válidas = no vacías dentro del universo (274 vs 274)
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Sin categorías duplicadas
+   [OK] hogares · 22. ¿Paga sin retraso la factura? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Universo = respondidos + sin respuesta (360 = 335 + 25)
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Σ frecuencias = respuestas válidas (335 vs 335)
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Recuento independiente desde el Excel original
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Respuestas válidas = no vacías dentro del universo (335 vs 335)
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Sin categorías duplicadas
+   [OK] hogares · 23. ¿Hay oficinas o estafetas de pago en la localidad? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Universo = respondidos + sin respuesta (360 = 345 + 15)
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Σ frecuencias = respuestas válidas (345 vs 345)
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Recuento independiente desde el Excel original
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Respuestas válidas = no vacías dentro del universo (345 vs 345)
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Sin categorías duplicadas
+   [OK] hogares · 24. ¿Gestión Social ha impartido charlas de uso racional? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Universo = respondidos + sin respuesta (360 = 265 + 95)
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Σ frecuencias = respuestas válidas (265 vs 265)
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Recuento independiente desde el Excel original
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Respuestas válidas = no vacías dentro del universo (265 vs 265)
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Sin categorías duplicadas
+   [OK] hogares · 25. ¿Las reclamaciones han tenido respuesta adecuada? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 26. Servicio más prioritario para pagar · Universo = respondidos + sin respuesta (360 = 346 + 14)
+   [OK] hogares · 26. Servicio más prioritario para pagar · Respuesta múltiple: Σ frecuencias ≥ respondientes (402 ≥ 346)
+   [OK] hogares · 26. Servicio más prioritario para pagar · Respuesta múltiple: cada % ≤ 100%
+   [OK] hogares · 26. Servicio más prioritario para pagar · Recuento independiente desde el Excel original
+   [OK] hogares · 26. Servicio más prioritario para pagar · Respuestas válidas = no vacías dentro del universo (346 vs 346)
+   [OK] hogares · 26. Servicio más prioritario para pagar · Sin categorías duplicadas
+   [OK] hogares · 26. Servicio más prioritario para pagar · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Universo = respondidos + sin respuesta (360 = 308 + 52)
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Σ frecuencias = respuestas válidas (308 vs 308)
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Recuento independiente desde el Excel original
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Respuestas válidas = no vacías dentro del universo (308 vs 308)
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Sin categorías duplicadas
+   [OK] hogares · 27. Atención recibida en oficinas comerciales · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Universo = respondidos + sin respuesta (360 = 319 + 41)
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Σ frecuencias = respuestas válidas (319 vs 319)
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Recuento independiente desde el Excel original
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Respuestas válidas = no vacías dentro del universo (319 vs 319)
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Sin categorías duplicadas
+   [OK] hogares · 28. Atención y trato de las brigadas técnicas · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 29. Horas de recreación diarias por la energía recibida · Universo = respondidos + sin respuesta (360 = 325 + 35)
+   [OK] hogares · 29. Horas de recreación diarias por la energía recibida · Mínimo ≤ mediana, promedio ≤ máximo (min 0.0, med 3.0, prom 5.47, max 24.0)
+   [OK] hogares · 29. Horas de recreación diarias por la energía recibida · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (325 vs 325)
+   [OK] hogares · 29. Horas de recreación diarias por la energía recibida · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Universo = respondidos + sin respuesta (360 = 346 + 14)
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Σ frecuencias = respuestas válidas (346 vs 346)
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Recuento independiente desde el Excel original
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Respuestas válidas = no vacías dentro del universo (346 vs 346)
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Sin categorías duplicadas
+   [OK] hogares · 30. ¿Las horas de energía le permiten dormir bien? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Universo = respondidos + sin respuesta (360 = 346 + 14)
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Σ frecuencias = respuestas válidas (346 vs 346)
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Recuento independiente desde el Excel original
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Respuestas válidas = no vacías dentro del universo (346 vs 346)
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Sin categorías duplicadas
+   [OK] hogares · 31. ¿Cuántas horas de energía recibe diariamente? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 32. ¿Tiene usted inversor? · Universo = respondidos + sin respuesta (360 = 350 + 10)
+   [OK] hogares · 32. ¿Tiene usted inversor? · Σ frecuencias = respuestas válidas (350 vs 350)
+   [OK] hogares · 32. ¿Tiene usted inversor? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 32. ¿Tiene usted inversor? · Recuento independiente desde el Excel original
+   [OK] hogares · 32. ¿Tiene usted inversor? · Respuestas válidas = no vacías dentro del universo (350 vs 350)
+   [OK] hogares · 32. ¿Tiene usted inversor? · Sin categorías duplicadas
+   [OK] hogares · 32. ¿Tiene usted inversor? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Universo = respondidos + sin respuesta (30 = 29 + 1)
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Σ frecuencias = respuestas válidas (29 vs 29)
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Recuento independiente desde el Excel original
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Respuestas válidas = no vacías dentro del universo (29 vs 29)
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Sin categorías duplicadas
+   [OK] hogares · 33. ¿Cuántas baterías tiene su inversor? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Universo = respondidos + sin respuesta (360 = 348 + 12)
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Σ frecuencias = respuestas válidas (348 vs 348)
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Recuento independiente desde el Excel original
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Respuestas válidas = no vacías dentro del universo (348 vs 348)
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Sin categorías duplicadas
+   [OK] hogares · 34. ¿Tiene planta eléctrica? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Universo = respondidos + sin respuesta (4 = 2 + 2)
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Σ frecuencias = respuestas válidas (2 vs 2)
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Recuento independiente desde el Excel original
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Respuestas válidas = no vacías dentro del universo (2 vs 2)
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Sin categorías duplicadas
+   [OK] hogares · 35. ¿De cuántos kilos es su planta? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 36. Aparatos de control de voltaje · Universo = respondidos + sin respuesta (360 = 347 + 13)
+   [OK] hogares · 36. Aparatos de control de voltaje · Σ frecuencias = respuestas válidas (347 vs 347)
+   [OK] hogares · 36. Aparatos de control de voltaje · Σ porcentajes ≈ 100% (100.1%)
+   [OK] hogares · 36. Aparatos de control de voltaje · Recuento independiente desde el Excel original
+   [OK] hogares · 36. Aparatos de control de voltaje · Respuestas válidas = no vacías dentro del universo (347 vs 347)
+   [OK] hogares · 36. Aparatos de control de voltaje · Sin categorías duplicadas
+   [OK] hogares · 36. Aparatos de control de voltaje · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Universo = respondidos + sin respuesta (360 = 349 + 11)
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Σ frecuencias = respuestas válidas (349 vs 349)
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Σ porcentajes ≈ 100% (100.1%)
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Recuento independiente desde el Excel original
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Respuestas válidas = no vacías dentro del universo (349 vs 349)
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Sin categorías duplicadas
+   [OK] hogares · 37. Fuente principal cuando no hay suministro · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 38. Costo promedio mensual de esa fuente (RD$) · Universo = respondidos + sin respuesta (349 = 306 + 43)
+   [OK] hogares · 38. Costo promedio mensual de esa fuente (RD$) · Mínimo ≤ mediana, promedio ≤ máximo (min 20.0, med 150.0, prom 8453.04, max 1000950.0)
+   [OK] hogares · 38. Costo promedio mensual de esa fuente (RD$) · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (306 vs 306)
+   [OK] hogares · 38. Costo promedio mensual de esa fuente (RD$) · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Universo = respondidos + sin respuesta (360 = 348 + 12)
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Σ frecuencias = respuestas válidas (348 vs 348)
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Recuento independiente desde el Excel original
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Respuestas válidas = no vacías dentro del universo (348 vs 348)
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Sin categorías duplicadas
+   [OK] hogares · 39. ¿Personas del hogar realizando estudios? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 40. Modalidad de los estudios · Universo = respondidos + sin respuesta (150 = 150 + 0)
+   [OK] hogares · 40. Modalidad de los estudios · Σ frecuencias = respuestas válidas (150 vs 150)
+   [OK] hogares · 40. Modalidad de los estudios · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 40. Modalidad de los estudios · Recuento independiente desde el Excel original
+   [OK] hogares · 40. Modalidad de los estudios · Respuestas válidas = no vacías dentro del universo (150 vs 150)
+   [OK] hogares · 40. Modalidad de los estudios · Sin categorías duplicadas
+   [OK] hogares · 40. Modalidad de los estudios · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Universo = respondidos + sin respuesta (150 = 145 + 5)
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Σ frecuencias = respuestas válidas (145 vs 145)
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Recuento independiente desde el Excel original
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Respuestas válidas = no vacías dentro del universo (145 vs 145)
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Sin categorías duplicadas
+   [OK] hogares · 41. ¿Las horas de servicio permiten hacer tareas? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Universo = respondidos + sin respuesta (28 = 27 + 1)
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Σ frecuencias = respuestas válidas (27 vs 27)
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Σ porcentajes ≈ 100% (99.9%)
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Recuento independiente desde el Excel original
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Respuestas válidas = no vacías dentro del universo (27 vs 27)
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Sin categorías duplicadas
+   [OK] hogares · 42. En clases virtuales, lo más frecuente es · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Universo = respondidos + sin respuesta (360 = 351 + 9)
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Σ frecuencias = respuestas válidas (351 vs 351)
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Recuento independiente desde el Excel original
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Respuestas válidas = no vacías dentro del universo (351 vs 351)
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Sin categorías duplicadas
+   [OK] hogares · 43. ¿El alumbrado público es suficiente y adecuado? · Porcentajes de la interpretación presentes en la tabla
+   [OK] hogares · 44. Condiciones del alumbrado público · Universo = respondidos + sin respuesta (360 = 352 + 8)
+   [OK] hogares · 44. Condiciones del alumbrado público · Σ frecuencias = respuestas válidas (352 vs 352)
+   [OK] hogares · 44. Condiciones del alumbrado público · Σ porcentajes ≈ 100% (100.0%)
+   [OK] hogares · 44. Condiciones del alumbrado público · Recuento independiente desde el Excel original
+   [OK] hogares · 44. Condiciones del alumbrado público · Respuestas válidas = no vacías dentro del universo (352 vs 352)
+   [OK] hogares · 44. Condiciones del alumbrado público · Sin categorías duplicadas
+   [OK] hogares · 44. Condiciones del alumbrado público · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 1. Género del dueño del negocio · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 1. Género del dueño del negocio · Σ frecuencias = respuestas válidas (56 vs 56)
+   [OK] comercios · 1. Género del dueño del negocio · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 1. Género del dueño del negocio · Recuento independiente desde el Excel original
+   [OK] comercios · 1. Género del dueño del negocio · Respuestas válidas = no vacías dentro del universo (56 vs 56)
+   [OK] comercios · 1. Género del dueño del negocio · Sin categorías duplicadas
+   [OK] comercios · 1. Género del dueño del negocio · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 2. Nacionalidad del dueño · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 2. Nacionalidad del dueño · Σ frecuencias = respuestas válidas (56 vs 56)
+   [OK] comercios · 2. Nacionalidad del dueño · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 2. Nacionalidad del dueño · Recuento independiente desde el Excel original
+   [OK] comercios · 2. Nacionalidad del dueño · Respuestas válidas = no vacías dentro del universo (56 vs 56)
+   [OK] comercios · 2. Nacionalidad del dueño · Sin categorías duplicadas
+   [OK] comercios · 2. Nacionalidad del dueño · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 3. Responsable o encargado del negocio · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 3. Responsable o encargado del negocio · Σ frecuencias = respuestas válidas (56 vs 56)
+   [OK] comercios · 3. Responsable o encargado del negocio · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 3. Responsable o encargado del negocio · Recuento independiente desde el Excel original
+   [OK] comercios · 3. Responsable o encargado del negocio · Respuestas válidas = no vacías dentro del universo (56 vs 56)
+   [OK] comercios · 3. Responsable o encargado del negocio · Sin categorías duplicadas
+   [OK] comercios · 3. Responsable o encargado del negocio · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 4. Tipo de establecimiento · Universo = respondidos + sin respuesta (57 = 55 + 2)
+   [OK] comercios · 4. Tipo de establecimiento · Σ frecuencias = respuestas válidas (55 vs 55)
+   [OK] comercios · 4. Tipo de establecimiento · Σ porcentajes ≈ 100% (99.8%)
+   [OK] comercios · 4. Tipo de establecimiento · Recuento independiente desde el Excel original
+   [OK] comercios · 4. Tipo de establecimiento · Respuestas válidas = no vacías dentro del universo (55 vs 55)
+   [OK] comercios · 4. Tipo de establecimiento · Sin categorías duplicadas
+   [OK] comercios · 4. Tipo de establecimiento · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 5. Cantidad de empleados · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 5. Cantidad de empleados · Mínimo ≤ mediana, promedio ≤ máximo (min 0.0, med 2.0, prom 2.46, max 20.0)
+   [OK] comercios · 5. Cantidad de empleados · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (56 vs 56)
+   [OK] comercios · 5. Cantidad de empleados · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 6. El local comercial es · Universo = respondidos + sin respuesta (57 = 55 + 2)
+   [OK] comercios · 6. El local comercial es · Σ frecuencias = respuestas válidas (55 vs 55)
+   [OK] comercios · 6. El local comercial es · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 6. El local comercial es · Recuento independiente desde el Excel original
+   [OK] comercios · 6. El local comercial es · Respuestas válidas = no vacías dentro del universo (55 vs 55)
+   [OK] comercios · 6. El local comercial es · Sin categorías duplicadas
+   [OK] comercios · 6. El local comercial es · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Σ frecuencias = respuestas válidas (56 vs 56)
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Recuento independiente desde el Excel original
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Respuestas válidas = no vacías dentro del universo (56 vs 56)
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Sin categorías duplicadas
+   [OK] comercios · 7. ¿El local está compartido con vivienda? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 8. Ubicación del negocio · Universo = respondidos + sin respuesta (57 = 56 + 1)
+   [OK] comercios · 8. Ubicación del negocio · Σ frecuencias = respuestas válidas (56 vs 56)
+   [OK] comercios · 8. Ubicación del negocio · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 8. Ubicación del negocio · Recuento independiente desde el Excel original
+   [OK] comercios · 8. Ubicación del negocio · Respuestas válidas = no vacías dentro del universo (56 vs 56)
+   [OK] comercios · 8. Ubicación del negocio · Sin categorías duplicadas
+   [OK] comercios · 8. Ubicación del negocio · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 9. Costo mensual de operación · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 9. Costo mensual de operación · Σ frecuencias = respuestas válidas (57 vs 57)
+   [OK] comercios · 9. Costo mensual de operación · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 9. Costo mensual de operación · Recuento independiente desde el Excel original
+   [OK] comercios · 9. Costo mensual de operación · Respuestas válidas = no vacías dentro del universo (57 vs 57)
+   [OK] comercios · 9. Costo mensual de operación · Sin categorías duplicadas
+   [OK] comercios · 9. Costo mensual de operación · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 10. Condición del servicio eléctrico · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 10. Condición del servicio eléctrico · Σ frecuencias = respuestas válidas (57 vs 57)
+   [OK] comercios · 10. Condición del servicio eléctrico · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 10. Condición del servicio eléctrico · Recuento independiente desde el Excel original
+   [OK] comercios · 10. Condición del servicio eléctrico · Respuestas válidas = no vacías dentro del universo (57 vs 57)
+   [OK] comercios · 10. Condición del servicio eléctrico · Sin categorías duplicadas
+   [OK] comercios · 10. Condición del servicio eléctrico · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 11. Razones por las que no tiene contrato · Universo = respondidos + sin respuesta (3 = 3 + 0)
+   [OK] comercios · 11. Razones por las que no tiene contrato · Σ frecuencias = respuestas válidas (3 vs 3)
+   [OK] comercios · 11. Razones por las que no tiene contrato · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 11. Razones por las que no tiene contrato · Recuento independiente desde el Excel original
+   [OK] comercios · 11. Razones por las que no tiene contrato · Respuestas válidas = no vacías dentro del universo (3 vs 3)
+   [OK] comercios · 11. Razones por las que no tiene contrato · Sin categorías duplicadas
+   [OK] comercios · 11. Razones por las que no tiene contrato · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Universo = respondidos + sin respuesta (45 = 45 + 0)
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Σ frecuencias = respuestas válidas (45 vs 45)
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Σ porcentajes ≈ 100% (99.9%)
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Recuento independiente desde el Excel original
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Respuestas válidas = no vacías dentro del universo (45 vs 45)
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Sin categorías duplicadas
+   [OK] comercios · 12. ¿Qué tiempo tiene con el medidor? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Universo = respondidos + sin respuesta (45 = 45 + 0)
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Σ frecuencias = respuestas válidas (45 vs 45)
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Recuento independiente desde el Excel original
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Respuestas válidas = no vacías dentro del universo (45 vs 45)
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Sin categorías duplicadas
+   [OK] comercios · 13. ¿Sabe leer el medidor? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Universo = respondidos + sin respuesta (54 = 53 + 1)
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Σ frecuencias = respuestas válidas (53 vs 53)
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Recuento independiente desde el Excel original
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Respuestas válidas = no vacías dentro del universo (53 vs 53)
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Sin categorías duplicadas
+   [OK] comercios · 14. ¿Conforme con la medición de su consumo? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Universo = respondidos + sin respuesta (19 = 19 + 0)
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Σ frecuencias = respuestas válidas (19 vs 19)
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Recuento independiente desde el Excel original
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Respuestas válidas = no vacías dentro del universo (19 vs 19)
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Sin categorías duplicadas
+   [OK] comercios · 15. ¿Por qué no está satisfecho con la medición? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 16. Consumo mensual (KWH) · Universo = respondidos + sin respuesta (54 = 51 + 3)
+   [OK] comercios · 16. Consumo mensual (KWH) · Σ frecuencias = respuestas válidas (51 vs 51)
+   [OK] comercios · 16. Consumo mensual (KWH) · Σ porcentajes ≈ 100% (99.8%)
+   [OK] comercios · 16. Consumo mensual (KWH) · Recuento independiente desde el Excel original
+   [OK] comercios · 16. Consumo mensual (KWH) · Respuestas válidas = no vacías dentro del universo (51 vs 51)
+   [OK] comercios · 16. Consumo mensual (KWH) · Sin categorías duplicadas
+   [OK] comercios · 16. Consumo mensual (KWH) · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Universo = respondidos + sin respuesta (54 = 53 + 1)
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Σ frecuencias = respuestas válidas (53 vs 53)
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Recuento independiente desde el Excel original
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Respuestas válidas = no vacías dentro del universo (53 vs 53)
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Sin categorías duplicadas
+   [OK] comercios · 17. ¿Cuánto paga al mes por electricidad? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Recuento independiente desde el Excel original
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Sin categorías duplicadas
+   [OK] comercios · 18. ¿Su consumo se mantiene sin variaciones? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Recuento independiente desde el Excel original
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Sin categorías duplicadas
+   [OK] comercios · 19. ¿Recibe su factura a tiempo mensualmente? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Recuento independiente desde el Excel original
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Sin categorías duplicadas
+   [OK] comercios · 20. ¿Por cuál vía la recibe? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 20b. Otra vía (especifique) · Universo = respondidos + sin respuesta (1 = 0 + 1)
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Recuento independiente desde el Excel original
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Sin categorías duplicadas
+   [OK] comercios · 21. ¿La factura es fácil de comprender? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Recuento independiente desde el Excel original
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Sin categorías duplicadas
+   [OK] comercios · 22. ¿Paga regularmente el servicio eléctrico? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Universo = respondidos + sin respuesta (54 = 54 + 0)
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Σ porcentajes ≈ 100% (100.2%)
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Recuento independiente desde el Excel original
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Sin categorías duplicadas
+   [OK] comercios · 23. ¿Dónde paga frecuentemente su factura? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Universo = respondidos + sin respuesta (57 = 54 + 3)
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Σ frecuencias = respuestas válidas (54 vs 54)
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Recuento independiente desde el Excel original
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Sin categorías duplicadas
+   [OK] comercios · 24. ¿Gestión Social ha impartido charlas de uso racional? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 25. Servicio más prioritario para pagar · Universo = respondidos + sin respuesta (57 = 54 + 3)
+   [OK] comercios · 25. Servicio más prioritario para pagar · Respuesta múltiple: Σ frecuencias ≥ respondientes (62 ≥ 54)
+   [OK] comercios · 25. Servicio más prioritario para pagar · Respuesta múltiple: cada % ≤ 100%
+   [OK] comercios · 25. Servicio más prioritario para pagar · Recuento independiente desde el Excel original
+   [OK] comercios · 25. Servicio más prioritario para pagar · Respuestas válidas = no vacías dentro del universo (54 vs 54)
+   [OK] comercios · 25. Servicio más prioritario para pagar · Sin categorías duplicadas
+   [OK] comercios · 25. Servicio más prioritario para pagar · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 26. Calidad del servicio eléctrico · Universo = respondidos + sin respuesta (57 = 55 + 2)
+   [OK] comercios · 26. Calidad del servicio eléctrico · Σ frecuencias = respuestas válidas (55 vs 55)
+   [OK] comercios · 26. Calidad del servicio eléctrico · Σ porcentajes ≈ 100% (99.9%)
+   [OK] comercios · 26. Calidad del servicio eléctrico · Recuento independiente desde el Excel original
+   [OK] comercios · 26. Calidad del servicio eléctrico · Respuestas válidas = no vacías dentro del universo (55 vs 55)
+   [OK] comercios · 26. Calidad del servicio eléctrico · Sin categorías duplicadas
+   [OK] comercios · 26. Calidad del servicio eléctrico · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Universo = respondidos + sin respuesta (57 = 55 + 2)
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Σ frecuencias = respuestas válidas (55 vs 55)
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Σ porcentajes ≈ 100% (99.9%)
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Recuento independiente desde el Excel original
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Respuestas válidas = no vacías dentro del universo (55 vs 55)
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Sin categorías duplicadas
+   [OK] comercios · 27. Atención recibida en oficinas comerciales · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Universo = respondidos + sin respuesta (57 = 55 + 2)
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Σ frecuencias = respuestas válidas (55 vs 55)
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Σ porcentajes ≈ 100% (99.9%)
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Recuento independiente desde el Excel original
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Respuestas válidas = no vacías dentro del universo (55 vs 55)
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Sin categorías duplicadas
+   [OK] comercios · 28. Atención y trato de las brigadas técnicas · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 29. Horas de energía eléctrica que recibe diariamente · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 29. Horas de energía eléctrica que recibe diariamente · Mínimo ≤ mediana, promedio ≤ máximo (min 14.0, med 20.0, prom 19.70, max 24.0)
+   [OK] comercios · 29. Horas de energía eléctrica que recibe diariamente · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (57 vs 57)
+   [OK] comercios · 29. Horas de energía eléctrica que recibe diariamente · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Σ frecuencias = respuestas válidas (57 vs 57)
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Recuento independiente desde el Excel original
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Respuestas válidas = no vacías dentro del universo (57 vs 57)
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Sin categorías duplicadas
+   [OK] comercios · 30. ¿Cómo afectan las horas/calidad del servicio a sus clien · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Σ frecuencias = respuestas válidas (57 vs 57)
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Recuento independiente desde el Excel original
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Respuestas válidas = no vacías dentro del universo (57 vs 57)
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Sin categorías duplicadas
+   [OK] comercios · 31. ¿Debe usar reductores o elevadores de voltaje? · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Universo = respondidos + sin respuesta (8 = 8 + 0)
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Σ frecuencias = respuestas válidas (8 vs 8)
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Recuento independiente desde el Excel original
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Respuestas válidas = no vacías dentro del universo (8 vs 8)
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Sin categorías duplicadas
+   [OK] comercios · 32. Aparatos de control de voltaje que dispone · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Universo = respondidos + sin respuesta (57 = 57 + 0)
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Σ frecuencias = respuestas válidas (57 vs 57)
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Recuento independiente desde el Excel original
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Respuestas válidas = no vacías dentro del universo (57 vs 57)
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Sin categorías duplicadas
+   [OK] comercios · 33. ¿Ha perdido materia prima u oportunidad de negocio (últi · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Universo = respondidos + sin respuesta (57 = 50 + 7)
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Σ frecuencias = respuestas válidas (50 vs 50)
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Σ porcentajes ≈ 100% (100.0%)
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Recuento independiente desde el Excel original
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Respuestas válidas = no vacías dentro del universo (50 vs 50)
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Sin categorías duplicadas
+   [OK] comercios · 34. Fuente principal cuando no hay suministro · Porcentajes de la interpretación presentes en la tabla
+   [OK] comercios · 35. Costo promedio mensual de esa fuente (RD$) · Universo = respondidos + sin respuesta (50 = 26 + 24)
+   [OK] comercios · 35. Costo promedio mensual de esa fuente (RD$) · Mínimo ≤ mediana, promedio ≤ máximo (min 50.0, med 500.0, prom 935.58, max 4500.0)
+   [OK] comercios · 35. Costo promedio mensual de esa fuente (RD$) · Válidos + NS/NR + no numéricos + fuera de rango = respondidos (26 vs 26)
+   [OK] comercios · 35. Costo promedio mensual de esa fuente (RD$) · Porcentajes de la interpretación presentes en la tabla
+
+6. CONTROLES DE PAGINACIÓN DEL PDF
+   Páginas: 85
+   • Sin observaciones.

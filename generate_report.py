@@ -1,141 +1,132 @@
 #!/usr/bin/env python3
 """
-Generador automático de informe diagnóstico social y comercial.
-Uso: python generate_report.py
+Generador automático del informe «Diagnóstico social y comercial».
+
+Uso:
+    python generate_report.py            # flujo completo (Word + PDF + Excel + validación)
+    python generate_report.py --no-pdf   # sin conversión a PDF
+
+Todo valor del informe se calcula desde los Excel configurados en config.py.
 """
-import os, sys, subprocess
+import os
+import shutil
+import sys
 
-# Ensure src is importable
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src'))
-import config
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import config  # noqa: E402
+from src.utils import Log  # noqa: E402
 
-def ensure_dirs():
-    for d in [config.CHARTS_DIR, config.WORD_DIR, config.PDF_DIR, config.VAL_DIR, config.OUTPUT_DIR]:
+
+def step(n, text):
+    print(f"\n[PASO {n:>2}] {text}")
+
+
+def main(make_pdf=True):
+    print("=" * 70)
+    print("GENERADOR DE INFORME – DIAGNÓSTICO SOCIAL Y COMERCIAL")
+    print("=" * 70)
+    for d in (config.OUTPUT_DIR, config.VAL_DIR):
         os.makedirs(d, exist_ok=True)
+    if os.path.isdir(config.CHARTS_DIR):
+        shutil.rmtree(config.CHARTS_DIR)
+    os.makedirs(config.CHARTS_DIR)
 
-def main():
-    print("=" * 60)
-    print("GENERADOR DE INFORME DIAGNÓSTICO SOCIAL Y COMERCIAL")
-    print("=" * 60)
+    from src.loader import load_population, data_quality_checks, detect_lot
+    from src.analyzer import analyze_population, cross_checks
+    from src import charts, interpreter, conclusions, validator, stats_exporter, profiler
+    from src.docx_builder import ReportBuilder, default_report_date
 
-    ensure_dirs()
+    step(1, "Estructura del documento modelo: plantilla codificada en src/docx_builder.py"
+         + (f" (modelo PDF disponible: {config.MODEL_PDF})" if os.path.exists(config.MODEL_PDF) else ""))
 
-    # ── PASO 1-4: Cargar datos ────────────────────────────────────────────
-    print("\n[1/7] Cargando y normalizando datos del Excel...")
-    from src.data_loader import load_all, get_transformations
-    hog_df, com_df = load_all()
-    transformations = get_transformations()
-    print(f"  Hogares : {len(hog_df)} registros, {len(hog_df.columns)} columnas")
-    print(f"  Comercios: {len(com_df)} registros, {len(com_df.columns)} columnas")
+    step(3, "Lectura de Excel y detección de hojas")
+    populations = {}
+    for pop in ("hogares", "comercios"):
+        path = config.HOUSEHOLDS_FILE if pop == "hogares" else config.BUSINESSES_FILE
+        if not path or not os.path.exists(path):
+            print(f"  ⚠ No se encontró el archivo de {pop}: {path}")
+            continue
+        df, info = load_population(pop)
+        info["df"] = df
+        data_quality_checks(df, info)
+        cross_checks(df, pop)
+        populations[pop] = (None, info)
+        print(f"  {pop:<10} {info['file']} · hoja «{info['sheet']}» · {info['n_rows']} registros · {info['n_cols']} columnas")
 
-    # ── PASO 5-9: Analizar variables ──────────────────────────────────────
-    print("\n[2/7] Analizando variables...")
-    from src.analyzer import (
-        analyze_dataframe, CONDITIONAL_HOG, CONDITIONAL_COM,
-        MULTI_PREFIXES_HOG, MULTI_PREFIXES_COM
-    )
-    hog_analyses = analyze_dataframe(hog_df, 'hogares', CONDITIONAL_HOG, MULTI_PREFIXES_HOG)
-    com_analyses = analyze_dataframe(com_df, 'comercios', CONDITIONAL_COM, MULTI_PREFIXES_COM)
-    print(f"  Hogares : {len(hog_analyses)} variables analizadas")
-    print(f"  Comercios: {len(com_analyses)} variables analizadas")
+    lot = config.LOT or detect_lot([p[1]["df"] for p in populations.values()])
+    config.LOT = lot
+    report_date = config.REPORT_DATE or default_report_date()
 
-    # ── PASO 10-11: Gráficos ──────────────────────────────────────────────
-    print("\n[3/7] Generando gráficos...")
-    from src.chart_generator import choose_and_draw
+    step(5, "Detección, clasificación y análisis de variables (pasos 5–9)")
+    for pop, (_, info) in list(populations.items()):
+        vars_ = analyze_population(info["df"], info)
+        populations[pop] = (vars_, info)
+        kinds = {}
+        for v in vars_:
+            kinds[v["kind"]] = kinds.get(v["kind"], 0) + 1
+        print(f"  {pop:<10} {len(vars_)} variables · {kinds} · condicionadas: "
+              f"{sum(1 for v in vars_ if v.get('filter'))}")
+
+    step(11, "Generación de gráficos")
     chart_map = {}
-    hog_c = com_c = 0
-    for a in hog_analyses:
-        if a['type'] == 'numeric':
-            continue
-        cid = f"H_{hog_c+1:03d}_{a['col'][:30].replace('/', '_').replace(' ', '_')}"
-        path = choose_and_draw(a, cid)
-        chart_map[('hogares', a['col'])] = path
-        if path:
-            hog_c += 1
-    for a in com_analyses:
-        if a['type'] == 'numeric':
-            continue
-        cid = f"C_{com_c+1:03d}_{a['col'][:30].replace('/', '_').replace(' ', '_')}"
-        path = choose_and_draw(a, cid)
-        chart_map[('comercios', a['col'])] = path
-        if path:
-            com_c += 1
-    print(f"  Hogares : {hog_c} gráficos generados")
-    print(f"  Comercios: {com_c} gráficos generados")
+    for pop, (vars_, _) in populations.items():
+        pre, k = ("H" if pop == "hogares" else "C"), 0
+        for v in vars_:
+            if v["kind"] == "empty":
+                continue
+            k += 1
+            v["chart_id"] = f"Gráfico {pre}-{k}"
+            chart_map[(pop, v["key"])] = charts.draw(v, v["chart_id"])
+        print(f"  {pop:<10} {k} gráficos")
 
-    # ── PASO 12: Interpretaciones ─────────────────────────────────────────
-    print("\n[4/7] Generando interpretaciones...")
-    from src.interpreter import auto_interpret
-    interpret_map = {}
-    for a in hog_analyses:
-        interpret_map[('hogares', a['col'])] = auto_interpret(a)
-    for a in com_analyses:
-        interpret_map[('comercios', a['col'])] = auto_interpret(a)
+    step(12, "Interpretaciones automáticas")
+    interp = {(pop, v["key"]): interpreter.interpret(v)
+              for pop, (vars_, _) in populations.items() for v in vars_}
 
-    # ── PASO 13-15: Documento Word ────────────────────────────────────────
-    print("\n[5/7] Construyendo documento Word...")
-    from src.report_builder import build_doc
-    build_doc(hog_analyses, com_analyses, chart_map, interpret_map)
+    step(13, "Conclusiones y hallazgos")
+    concl = {pop: conclusions.build_conclusions(vars_, pop) for pop, (vars_, _) in populations.items()}
+    findings = [f for _, (vars_, _) in populations.items() for f in conclusions.key_findings(vars_)]
+    print(f"  {sum(len(c) for c in concl.values())} conclusiones · {len(findings)} hallazgos destacados")
 
-    # ── PASO 16: Validaciones ─────────────────────────────────────────────
-    print("\n[6/7] Ejecutando validaciones matemáticas...")
-    from src.validator import check_all, write_report, get_issues
-    check_all(hog_analyses + com_analyses)
-    val_report = write_report(transformations)
-    issues = get_issues()
-    if issues:
-        print(f"  ⚠ {len(issues)} inconsistencia(s) detectada(s) – ver {config.OUTPUT_VAL}")
-    else:
-        print("  ✓ Sin inconsistencias detectadas")
+    step(16, "Validaciones matemáticas")
+    checks = validator.check_all(populations, interp)
+    errs = validator.write_report(populations, config.OUTPUT_VAL, None)
+    print(f"  {len(checks)} controles · {len(errs)} errores · {len(Log.issues)} observaciones en los datos")
+    if errs:
+        for e in errs[:20]:
+            print(f"   ✗ {e['Pregunta']} – {e['Control']}: {e['Detalle']}")
+        print("  ✗ Hay errores de control matemático: el informe NO se genera.")
+        sys.exit(1)
 
-    # ── PASO 17: Excel de estadísticas ────────────────────────────────────
-    print("\n[7/7] Exportando Excel de resultados...")
-    from src.stats_exporter import export
-    export(hog_analyses, com_analyses, transformations, issues)
+    profiler.write(populations, config.OUTPUT_DIAG)
+    stats_exporter.export(populations, checks, findings, config.OUTPUT_STATS)
+    print(f"  Excel de resultados: {config.OUTPUT_STATS}")
 
-    # ── PASO 18: Generar PDF directamente ────────────────────────────────
-    print("\nGenerando PDF (ReportLab)...")
-    from src.pdf_builder import build_pdf
-    build_pdf(hog_analyses, com_analyses, chart_map, interpret_map)
+    step(14, "Construcción del documento Word")
+    ReportBuilder(populations, interp, concl, findings, checks).build(chart_map, config.OUTPUT_DOCX, lot, report_date)
 
-    print("\n" + "=" * 60)
+    if make_pdf:
+        step(15, "Actualización del índice y conversión a PDF (LibreOffice)")
+        from src import pdf_export, visual_check
+        pdf_export.convert(config.OUTPUT_DOCX, config.OUTPUT_PDF)
+        step(17, "Revisión visual y controles de paginación")
+        res = visual_check.run(config.OUTPUT_PDF)
+        print(f"  {res['pages']} páginas · hojas de contacto en {config.PREVIEW_DIR}")
+        for i in res["layout_issues"]:
+            print(f"   ⚠ {i}")
+        with open(config.OUTPUT_VAL, "a", encoding="utf-8") as f:
+            f.write("\n6. CONTROLES DE PAGINACIÓN DEL PDF\n")
+            f.write(f"   Páginas: {res['pages']}\n")
+            for i in res["layout_issues"] or ["Sin observaciones."]:
+                f.write(f"   • {i}\n")
+
+    print("\n" + "=" * 70)
     print("PROCESO COMPLETADO")
-    print("=" * 60)
-    print(f"  Word : {config.OUTPUT_DOCX}")
-    print(f"  PDF  : {config.OUTPUT_PDF}")
-    print(f"  Stats: {config.OUTPUT_STATS}")
-    print(f"  Validación: {config.OUTPUT_VAL}")
-    print(f"  Gráficos  : {config.CHARTS_DIR}/")
-    print("=" * 60)
+    for label, p in [("Word", config.OUTPUT_DOCX), ("PDF", config.OUTPUT_PDF), ("Estadísticas", config.OUTPUT_STATS),
+                     ("Validación", config.OUTPUT_VAL), ("Diagnóstico", config.OUTPUT_DIAG), ("Gráficos", config.CHARTS_DIR)]:
+        print(f"  {label:<13}: {os.path.relpath(p, config.BASE_DIR)}")
+    print("=" * 70)
 
 
-def _convert_to_pdf():
-    """Convierte el Word a PDF usando LibreOffice."""
-    docx = config.OUTPUT_DOCX
-    out_dir = config.PDF_DIR
-    if not os.path.exists(docx):
-        print("  ✗ Word no encontrado, omitiendo PDF.")
-        return
-    # Intentar LibreOffice
-    for cmd in ['libreoffice', 'libreoffice7.6', 'libreoffice7.5', 'soffice']:
-        try:
-            result = subprocess.run(
-                [cmd, '--headless', '--convert-to', 'pdf', '--outdir', out_dir, docx],
-                capture_output=True, text=True, timeout=120
-            )
-            if result.returncode == 0:
-                # Renombrar si necesario
-                base = os.path.splitext(os.path.basename(docx))[0]
-                generated = os.path.join(out_dir, base + '.pdf')
-                if generated != config.OUTPUT_PDF and os.path.exists(generated):
-                    os.rename(generated, config.OUTPUT_PDF)
-                print(f"  ✓ PDF guardado: {config.OUTPUT_PDF}")
-                return
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            continue
-    print("  ⚠ LibreOffice no disponible. PDF no generado.")
-    print("    Instale LibreOffice para conversión automática.")
-
-
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    main(make_pdf="--no-pdf" not in sys.argv)
